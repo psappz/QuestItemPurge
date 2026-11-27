@@ -19,7 +19,7 @@
 - `/qip audit` writes every item with a quest relation in your bags and bank to the chat, with its quests and their state. Please add it to bug reports.
 
 ### Changed
-- The addon list shows QIP with a bag icon and a translated category.
+- The addon list shows QIP with its own icon and a translated category.
 
 ## 1.5.0
 - Quest starter items are checked in both directions (item starts quest / quest started by item). A starter is only listed when every quest it starts is turned in and not repeatable.
