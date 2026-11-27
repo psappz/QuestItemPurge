@@ -86,4 +86,9 @@
 85	 (active)	 (activa)	 (attiva)	 (ativa)
 86	activé	activado	attivo	ativado
 87	désactivé	desactivado	disattivo	desativado
-88	%s ; QuestieDB : %s (%d quêtes) ; Baganator : %s	%s; QuestieDB: %s (%d misiones); Baganator: %s	%s; QuestieDB: %s (%d missioni); Baganator: %s	%s; QuestieDB: %s (%d missões); Baganator: %s
+88	%s ; QuestieDB : %s (%d quêtes)	%s; QuestieDB: %s (%d misiones)	%s; QuestieDB: %s (%d missioni)	%s; QuestieDB: %s (%d missões)
+89	Boutons d'objet : %d (Blizzard %d, Baganator %d, autres addons de sacs %d)	Botones de objeto: %d (Blizzard %d, Baganator %d, otros addons de bolsas %d)	Pulsanti oggetto: %d (Blizzard %d, Baganator %d, altri addon delle borse %d)	Botões de item: %d (Blizzard %d, Baganator %d, outros addons de bolsas %d)
+90	Aucun bouton d'objet sous le curseur.	No hay ningún botón de objeto bajo el cursor.	Nessun pulsante oggetto sotto il cursore.	Nenhum botão de item sob o cursor.
+91	Bouton : source %s, sac %s, emplacement %s, objet %s, vérifié : %s	Botón: origen %s, bolsa %s, casilla %s, objeto %s, verificado: %s	Pulsante: origine %s, borsa %s, slot %s, oggetto %s, verificato: %s	Botão: origem %s, bolsa %s, espaço %s, item %s, verificado: %s
+92	oui	sí	sì	sim
+93	non	no	no	não

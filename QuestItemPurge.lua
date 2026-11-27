@@ -118,10 +118,10 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
     end
 end
 
-local function NewBorder(button)
+local function NewBorder(button, anchor)
     local border = CreateFrame("Frame", nil, button)
     border:EnableMouse(false)
-    border:SetAllPoints(button)
+    border:SetAllPoints(anchor or button)
     border:SetFrameLevel(button:GetFrameLevel() + 5)
     border.edges = {}
     for i = 1, 4 do
@@ -152,12 +152,141 @@ local function IsOwnBaganatorView(button)
     return false
 end
 
+-- Generic bag addon support -------------------------------------------------
+-- Bag addons (Bagnon, AdiBags, BetterBags, ArkInventory, ElvUI, EllesmereUI, LiteBag,
+-- Inventorian, ...) have to use Blizzard's secure container item button so that a
+-- click can use an item. QIP therefore never asks *which* addon drew a button. It looks
+-- for item buttons by their shape, reads bag and slot the way Blizzard's template does,
+-- and only marks a button when the live slot really holds the item the button shows.
+-- No addon-specific code, nothing to update when one of them changes its internals.
+local personalBags
+local function PersonalBags()
+    if personalBags then return personalBags end
+    personalBags = {}
+    local index = Enum and Enum.BagIndex
+    if type(index) == "table" then
+        for name, id in pairs(index) do
+            if type(name) == "string" and type(id) == "number" and (name:match("^Backpack") or
+                name:match("^Bag_%d") or name:match("^ReagentBag") or name == "Keyring" or name == "Bank" or
+                name:match("^BankBag_%d") or name:match("^CharacterBankTab_%d")) then
+                personalBags[id] = true
+            end
+        end
+    end
+    for id = 0, (NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4) do personalBags[id] = true end
+    if type(KEYRING_CONTAINER) == "number" then personalBags[KEYRING_CONTAINER] = true end
+    if type(BANK_CONTAINER) == "number" then personalBags[BANK_CONTAINER] = true end
+    -- Account/warband and guild banks are not personal inventory and are never added.
+    return personalBags
+end
+
+local function IconOf(button)
+    local icon = button.icon or button.Icon or button.IconTexture
+    if not icon and type(button.GetName) == "function" then
+        local name = button:GetName()
+        icon = name and _G[name .. "IconTexture"]
+    end
+    if type(icon) == "table" and type(icon.SetTexture) == "function" then return icon end
+end
+
+local function NumberField(object, ...)
+    for i = 1, select("#", ...) do
+        local value = object[select(i, ...)]
+        if type(value) == "number" then return value end
+    end
+end
+
+-- The item the button itself claims to show, when it exposes one (e.g. Bagnon's
+-- info.id). A mismatch with the live slot means a cached or foreign view.
+local function ClaimedItemID(button)
+    local info = type(button.info) == "table" and button.info
+    local id = (info and (NumberField(info, "id", "itemID"))) or NumberField(button, "itemID", "itemId")
+    if id then return id end
+    local link = (info and info.link) or button.itemLink or button.link
+    if type(link) == "string" then return tonumber(link:match("item:(%d+)")) end
+end
+
+-- Views of other characters: Bagnon/Inventorian expose IsCached(), Baganator-style
+-- views keep lastCharacter/liveCharacter on an ancestor. Unknown views pass.
+local function ForeignView(button)
+    if type(button.IsCached) == "function" then
+        local ok, cached = pcall(button.IsCached, button)
+        if ok and cached then return true end
+    end
+    local parent = button
+    for _ = 1, 14 do
+        if not parent then break end
+        if parent.lastCharacter ~= nil and parent.liveCharacter ~= nil then
+            return parent.lastCharacter ~= parent.liveCharacter
+        end
+        parent = parent.GetParent and parent:GetParent()
+    end
+    return false
+end
+
+local function ResolveSlot(button)
+    local bag
+    if type(button.GetBagID) == "function" then
+        local ok, value = pcall(button.GetBagID, button)
+        if ok and type(value) == "number" then bag = value end
+    end
+    bag = bag or NumberField(button, "bagID", "bagId", "bag")
+    if not bag then
+        local parent = button:GetParent()
+        if parent and type(parent.GetID) == "function" then bag = parent:GetID() end
+    end
+    local slot = NumberField(button, "slotIndex", "slotID", "slotId", "slot")
+    if not slot and type(button.GetID) == "function" then slot = button:GetID() end
+    return bag, slot
+end
+
+-- Returns bag, slot and the live container info only if the button provably shows
+-- this character's item in that slot.
+local function VerifyGeneric(button)
+    if ForeignView(button) then return nil end
+    local bag, slot = ResolveSlot(button)
+    if type(bag) ~= "number" or type(slot) ~= "number" or slot < 1 or not PersonalBags()[bag] then return nil end
+    local info = C_Container.GetContainerItemInfo(bag, slot)
+    if not info or type(info.itemID) ~= "number" then return nil end
+    local claimed = ClaimedItemID(button)
+    if claimed then
+        if claimed == info.itemID then return bag, slot, info end
+        return nil
+    end
+    local icon = IconOf(button)
+    local texture = icon and type(icon.GetTexture) == "function" and icon:GetTexture()
+    if issecretvalue and issecretvalue(texture) then return nil end
+    if texture ~= nil and info.iconFileID ~= nil and
+        (texture == info.iconFileID or tostring(texture) == tostring(info.iconFileID)) then
+        return bag, slot, info
+    end
+    return nil
+end
+
+local function IsGenericCandidate(frame)
+    if buttons[frame] then return false end
+    if type(frame.IsForbidden) == "function" and frame:IsForbidden() then return false end
+    if type(frame.IsObjectType) ~= "function" or not frame:IsObjectType("Button") then return false end
+    -- Baganator buttons are handled through its public skin API while it is connected.
+    if baganatorConnected and (frame.BGR ~= nil or type(frame.SetItemDetails) == "function") then return false end
+    if frame.qipQuestWarning or not IconOf(frame) then return false end
+    return type(frame.GetBagID) == "function" or NumberField(frame, "bagID", "bagId", "bag") ~= nil
+end
+
+local function IsFaded(button)
+    if button.BGR and button.BGR.matchesSearch == false then return true end
+    if button.matchesSearch == false then return true end
+    local overlay = button.searchOverlay or button.SearchOverlay
+    return type(overlay) == "table" and type(overlay.IsShown) == "function" and overlay:IsShown() or false
+end
+
 local function InitializeWarningTooltips()
     local function Add(tooltip, data)
         if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
         local owner = tooltip.GetOwner and tooltip:GetOwner()
         local record = owner and buttons[owner]
         if record and record.kind == "baganator" and not IsOwnBaganatorView(owner) then return end
+        if record and record.kind == "generic" and ForeignView(owner) then return end
         local itemID = data and data.id
         if issecretvalue and issecretvalue(itemID) then return end
         if not itemID and tooltip.GetItem then
@@ -196,6 +325,12 @@ local function NativeActive(bag, slot)
 end
 
 local function ReadButton(button, record)
+    if record.kind == "generic" then
+        local bag, slot, info = VerifyGeneric(button)
+        record.bag, record.slot, record.verified = bag, slot, info ~= nil
+        if not info then return nil end
+        return info.itemID, NativeActive(bag, slot)
+    end
     if record.kind == "baganator" then
         if not IsOwnBaganatorView(button) then return nil end
         local info = button.BGR
@@ -229,7 +364,8 @@ local function UpdateButton(button)
     end
     local itemID, nativeActive = ReadButton(button, record)
     ns.UpdateQuestWarning(record.warning, itemID)
-    record.warning:SetAlpha(button.BGR and button.BGR.matchesSearch == false and 0.25 or 1)
+    local faded = IsFaded(button)
+    record.warning:SetAlpha(faded and 0.25 or 1)
     local status = itemID and classifier:Classify(itemID)
     local orphan = itemID and not nativeActive and status == "orphan"
     local material = status == "active_material"
@@ -242,33 +378,77 @@ local function UpdateButton(button)
             else edge:SetColorTexture(1, 0.08, 0.08, 1) end
         end
         border:SetFrameLevel(button:GetFrameLevel() + 5)
-        border:SetAlpha(button.BGR and button.BGR.matchesSearch == false and 0.25 or 1)
+        border:SetAlpha(faded and 0.25 or 1)
         border:Show()
     else
         border:Hide()
     end
 end
 
-local function Attach(button, kind)
-    if not button or buttons[button] or InCombatLockdown() then return end
-    buttons[button] = { kind = kind, border = NewBorder(button), warning = ns.CreateQuestWarning(button) }
-    button:HookScript("OnShow", function() QueueRefresh() end)
-    button:HookScript("OnHide", function()
-        buttons[button].border:Hide()
-        buttons[button].warning:Hide()
-    end)
-    if kind == "baganator" then
-        for _, method in ipairs({ "SetItemDetails", "UpdateTextures", "SetItemFiltered" }) do
-            if type(button[method]) == "function" then
-                hooksecurefunc(button, method, function()
-                    -- Clear immediately on pool reuse; the owning view can update later
-                    -- in the same frame, so classify after its update has finished.
-                    buttons[button].border:Hide()
-                    buttons[button].warning:Hide()
-                    QueueRefresh()
-                end)
-            end
+local pendingButtons = setmetatable({}, { __mode = "k" })
+local dirtyButtons, markersQueued = setmetatable({}, { __mode = "k" }), false
+
+-- Light update for buttons whose icon changed; avoids a full refresh per bag update.
+local function QueueMarkerUpdate(button)
+    dirtyButtons[button] = true
+    if markersQueued then return end
+    markersQueued = true
+    C_Timer.After(0.05, function()
+        markersQueued = false
+        for dirty in pairs(dirtyButtons) do
+            dirtyButtons[dirty] = nil
+            UpdateButton(dirty)
         end
+    end)
+end
+
+local function HideMarkers(record)
+    record.border:Hide()
+    record.warning:Hide()
+end
+
+local function HookBaganatorButton(button)
+    for _, method in ipairs({ "SetItemDetails", "UpdateTextures", "SetItemFiltered" }) do
+        if type(button[method]) == "function" then
+            hooksecurefunc(button, method, function()
+                -- Clear immediately on pool reuse; the owning view can update later
+                -- in the same frame, so classify after its update has finished.
+                HideMarkers(buttons[button])
+                QueueRefresh()
+            end)
+        end
+    end
+end
+
+local function Attach(button, kind)
+    if not button then return end
+    local existing = buttons[button]
+    if existing then
+        -- A Baganator button found by the generic scan first is handed over to the API path.
+        if existing.kind == "generic" and kind == "baganator" then
+            existing.kind = kind
+            HookBaganatorButton(button)
+        end
+        return
+    end
+    if InCombatLockdown() then pendingButtons[button] = kind; return end
+    pendingButtons[button] = nil
+    local anchor = kind == "generic" and IconOf(button) or nil
+    buttons[button] = { kind = kind, border = NewBorder(button, anchor), warning = ns.CreateQuestWarning(button, anchor) }
+    button:HookScript("OnShow", function() QueueRefresh() end)
+    button:HookScript("OnHide", function() HideMarkers(buttons[button]) end)
+    if kind == "generic" then
+        -- Every bag addon finally sets the icon texture, whatever its own update path is.
+        local icon = IconOf(button)
+        if icon then
+            hooksecurefunc(icon, "SetTexture", function()
+                HideMarkers(buttons[button])
+                QueueMarkerUpdate(button)
+            end)
+        end
+    end
+    if kind == "baganator" then
+        HookBaganatorButton(button)
     end
     UpdateButton(button)
 end
@@ -310,11 +490,41 @@ local function DiscoverContainer(frame, depth)
     end
 end
 
+-- Frames are enumerated in creation order and never destroyed, so each scan only
+-- continues after the last frame seen: the first scan is spread over several
+-- frames with a small time budget, later scans only look at newly created frames.
+local scanLast, scanRunning
+local function ScanForItemButtons()
+    if scanRunning or type(EnumerateFrames) ~= "function" then return end
+    scanRunning = true
+    local function Chunk()
+        local start, count, found = debugprofilestop(), 0, false
+        local frame = EnumerateFrames(scanLast)
+        while frame do
+            scanLast = frame
+            if IsGenericCandidate(frame) then Attach(frame, "generic"); found = true end
+            count = count + 1
+            if count % 250 == 0 and debugprofilestop() - start >= 2 then
+                C_Timer.After(0, Chunk)
+                return
+            end
+            frame = EnumerateFrames(frame)
+        end
+        scanRunning = false
+        if found then QueueRefresh() end
+    end
+    Chunk()
+end
+
 Discover = function()
     ConnectBaganator()
+    if not InCombatLockdown() then
+        for button, kind in pairs(pendingButtons) do Attach(button, kind) end
+    end
     DiscoverContainer(ContainerFrameCombinedBags, 0)
     for i = 1, (NUM_CONTAINER_FRAMES or 13) do DiscoverContainer(_G["ContainerFrame" .. i], 0) end
     DiscoverContainer(BankFrame, 0)
+    ScanForItemButtons()
 end
 
 Refresh = function()
@@ -446,6 +656,24 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         Message(L("QuestieDB-Zuordnungen werden neu eingelesen.", "Rebuilding QuestieDB associations."))
     elseif command == "list" then
         ns.ToggleList()
+    elseif command == "hover" then
+        local focus = GetMouseFoci and GetMouseFoci()[1] or (GetMouseFocus and GetMouseFocus())
+        local button = focus
+        for _ = 1, 3 do
+            if not button or buttons[button] or IsGenericCandidate(button) then break end
+            button = button.GetParent and button:GetParent()
+        end
+        if not button or not (buttons[button] or IsGenericCandidate(button)) then
+            Message(L("Kein Item-Button unter dem Mauszeiger.", "No item button under the mouse cursor."))
+            return
+        end
+        local record = buttons[button]
+        local kind = record and record.kind or "generic"
+        local bag, slot, info = VerifyGeneric(button)
+        if not bag then bag, slot = ResolveSlot(button) end
+        Message(string.format(L("Button: Quelle %s, Tasche %s, Platz %s, Item %s, geprüft: %s",
+            "Button: source %s, bag %s, slot %s, item %s, verified: %s"), kind, tostring(bag), tostring(slot),
+            tostring(info and info.itemID or ClaimedItemID(button) or "?"), info and L("ja", "yes") or L("nein", "no")))
     elseif command == "item" then
         local itemID = tonumber(argument) or tonumber(argument:match("item:(%d+)"))
         if not itemID then Message("/qip item <ID>"); return end
@@ -466,8 +694,17 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         end
     else
         local state = Enabled() and (L("an", "on")) or (L("aus", "off"))
-        Message(string.format(L("%s; QuestieDB: %s (%d Quests); Baganator: %s", "%s; QuestieDB: %s (%d quests); Baganator: %s"), state,
-            classifier.ready and "OK" or "...", classifier.processed, baganatorConnected and "OK" or "—"))
-        Message("/qip list | on | off | refresh | width 1–6 | item <ID>")
+        Message(string.format(L("%s; QuestieDB: %s (%d Quests)", "%s; QuestieDB: %s (%d quests)"), state,
+            classifier.ready and "OK" or "...", classifier.processed))
+        local counts, total = { blizzard = 0, baganator = 0, generic = 0 }, 0
+        for _, record in pairs(buttons) do
+            local kind = record.kind == "bank" and "blizzard" or record.kind
+            counts[kind] = (counts[kind] or 0) + 1
+            total = total + 1
+        end
+        Message(string.format(L("Item-Buttons: %d (Blizzard %d, Baganator %d, andere Taschen-Addons %d)",
+            "Item buttons: %d (Blizzard %d, Baganator %d, other bag addons %d)"), total, counts.blizzard,
+            counts.baganator, counts.generic))
+        Message("/qip list | on | off | refresh | width 1–6 | item <ID> | hover")
     end
 end

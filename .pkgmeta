@@ -1,0 +1,12 @@
+package-as: QuestItemPurge
+
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - .github
+  - docs
+  - tools

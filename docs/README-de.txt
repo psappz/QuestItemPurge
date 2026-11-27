@@ -1,4 +1,4 @@
-Quest Item Purge (QIP) 1.5.0
+Quest Item Purge (QIP) 1.6.0
 Für World of Warcraft: Forever, Interface 16001
 
 INSTALLATION
@@ -13,7 +13,7 @@ WoW-Clientsprachen mit lateinischer Schrift: Deutsch (deDE), Englisch (enUS/enGB
 Französisch (frFR), Spanisch (esES/esMX), Italienisch (itIT) und brasilianisches
 Portugiesisch (ptBR). esMX nutzt dieselbe spanische Übersetzung wie esES.
 Andere Clientsprachen und fehlende Übersetzungen fallen auf Englisch zurück.
-89 Texte decken Übersicht, Auswahl, Minimap, Tooltips, Chat und Löschdialoge ab.
+94 Texte decken Übersicht, Auswahl, Minimap, Tooltips, Chat und Löschdialoge ab.
 Quest- und Itemnamen stammen unverändert aus QuestieDB bzw. dem Client.
 Schaltflächen passen ihre Breite an die übersetzte Beschriftung an.
 
@@ -146,6 +146,21 @@ beim nächsten Bankbesuch erneuert.
 Unterstützt werden Blizzard-Taschen, die Forever-Bank und Baganator, einschließlich
 der gespeicherten Bankansicht des aktuellen Charakters. Ansichten anderer
 Charaktere in Baganator werden nicht gegen das aktuelle Questlog geprüft.
+
+TASCHEN-ADDONS (AB 1.6.0)
+Alle anderen Taschen-Addons (z.B. Bagnon, AdiBags, BetterBags, ArkInventory,
+ElvUI, EllesmereUI, LiteBag, Inventorian) werden ohne eigenen Code je Addon
+unterstützt. QIP enthält keine Abhängigkeit und keine Anpassung an deren Interna.
+Grundlage: Jedes Taschen-Addon muss Blizzards sicheren Container-Itembutton
+verwenden, damit ein Klick ein Item benutzen kann. QIP sucht solche Buttons
+(Symbol plus Taschen-/Platzangabe), liest Tasche und Platz wie Blizzard und
+markiert einen Button nur, wenn der Platz im eigenen Inventar genau das gezeigte
+Item enthält (gleiche Item-ID bzw. gleiches Symbol). Ansichten anderer Charaktere,
+Offline-/Cache-Ansichten, Accountbank und Gildenbank bleiben unmarkiert.
+Rand und Dreieck liegen auf dem Itemsymbol, damit sie zu jedem Skin passen.
+Neue Buttons werden ohne Polling gefunden: Die Suche setzt beim zuletzt gesehenen
+Frame fort und betrachtet nur neu erzeugte Frames, im Kampf wird nichts angehängt.
+/qip hover zeigt für den Button unter dem Mauszeiger, wie QIP ihn gelesen hat.
 Die Liste umfasst persönliche Taschen, Schlüsselbund und persönliche Bank.
 Gildenbank, Accountbank und fremde Charaktere gehören nicht zur Liste.
 
@@ -157,10 +172,11 @@ BEFEHLE
 /qip width 1–6      Randstärke setzen, z.B. /qip width 3
 /qip refresh        QuestieDB-Zuordnungen neu einlesen
 /qip item 12345     Questzuordnungen einer Item-ID anzeigen
+/qip hover          Diagnose des Item-Buttons unter dem Mauszeiger
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-323 Verhaltenstests mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+356 Verhaltenstests (davon 33 für die generische Taschen-Addon-Erkennung, 1.6.0) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn
@@ -181,7 +197,8 @@ als Offline-Vorschau geprüft; Schrift und Itemgrafiken der Vorschau sind Annäh
 Die lokalen QuestieDB-Metadaten wurden durch das originale Leseschema geprüft:
 6.084 Quests und 4.024 Item-Zuordnungen mit aktiven und abgegebenen Questzuständen.
 405 queststartende Items wurden mit beiden tatsächlichen DB-Zuordnungen geprüft.
-Lokal vorhanden: QuestieDB 1.1.6 (Contract 4), Baganator 869.
+Lokal vorhanden (1.5.0): QuestieDB 1.1.6 (Contract 4), Baganator 869.
+Version 1.6.0 wurde nur simuliert geprüft; Praxistests mit Bag-Addons stehen aus.
 Bei der Entwicklung wurden keine Gegenstände im Spiel gelöscht. Die Löschfunktion
 wurde mit simulierten Inventaren geprüft; ein Praxistest im laufenden WoW-Client
 steht noch aus. Client-Beschränkungen können eine Löschanforderung ablehnen.

@@ -22,7 +22,8 @@ lua.globals().TEST_LOAD = load
 suite = (ROOT / 'tools/tests/test_addon.lua').read_text()
 deletion_suite = (ROOT / 'tools/tests/deletion_test_cases.lua').read_text()
 deletion_suite = deletion_suite.replace('-- Capture the real Lua-created', (ROOT / 'tools/tests/starter_test_cases.lua').read_text() + '\n-- Capture the real Lua-created')
-suite = suite.replace('return passed', deletion_suite + '\nreturn passed')
+bag_suite = (ROOT / 'tools/tests/bag_addon_test_cases.lua').read_text()
+suite = suite.replace('return passed', deletion_suite + '\n' + bag_suite + '\nreturn passed')
 count = lua.execute(suite)
 print(f'PASS: {count} behavioral checks (Lua 5.1, simulated WoW UI and inventory).')
 

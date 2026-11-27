@@ -87,5 +87,10 @@
   " (active)": " (aktiv)",
   "on": "an",
   "off": "aus",
-  "%s; QuestieDB: %s (%d quests); Baganator: %s": "%s; QuestieDB: %s (%d Quests); Baganator: %s"
+  "%s; QuestieDB: %s (%d quests)": "%s; QuestieDB: %s (%d Quests)",
+  "Item buttons: %d (Blizzard %d, Baganator %d, other bag addons %d)": "Item-Buttons: %d (Blizzard %d, Baganator %d, andere Taschen-Addons %d)",
+  "No item button under the mouse cursor.": "Kein Item-Button unter dem Mauszeiger.",
+  "Button: source %s, bag %s, slot %s, item %s, verified: %s": "Button: Quelle %s, Tasche %s, Platz %s, Item %s, geprüft: %s",
+  "yes": "ja",
+  "no": "nein"
 }
