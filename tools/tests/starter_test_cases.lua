@@ -3,7 +3,9 @@ items[112]={class=15}
 quests[13].startedBy[3]={108,112}
 ns.classifier:Begin();while not ns.classifier:Step(10) do end
 check(ns.classifier:IsQuestItem(112),"Reverse-only quest starter is a quest item even outside class 12")
-check(ns.classifier:Classify(112)=="orphan","Reverse-only starter is not treated as ordinary trade goods")
+local starterStatus=ns.classifier:Classify(112)
+check(starterStatus=="orphan" or starterStatus=="pending","Reverse-only starter is not treated as ordinary trade goods")
+check(starterStatus==(completed[13] and "orphan" or "pending"),"Starter of a quest still ahead is pending, not a leftover")
 local function starterFixture(itemID,questID)
     deletionFixture()
     completed[questID]=true

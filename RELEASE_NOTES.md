@@ -7,5 +7,14 @@
 - `/qip hover` explains how QIP read the item button under the mouse (source, bag, slot, item, verified). Useful when a bag addon shows no markings.
 - `/qip` now lists how many item buttons are handled (Blizzard, Baganator, other bag addons).
 
+- **Smarter detection of leftovers**
+  - **Quest still ahead:** an item whose quest you have neither turned in nor accepted, but can still do, now gets a thin amber border instead of red, and the tooltip names the quest. Red now really means "left over".
+  - **Unavailable quests:** quests your character can never do (other race, class or faction, a closed alternative or follow-up, too high a level) count like turned-in quests. Items you only hold for such quests now appear in the checklist.
+  - **Holidays and the Darkmoon Faire** count as repeatable: their leftovers get a blue border, because the event comes back.
+  - **Client data as a second source:** item objectives in your own quest log protect items even when QuestieDB does not know the connection, and quest starters reported by the game are recognised even without a QuestieDB entry.
+- **Keys and usable items** (items with a use effect, the keyring) are still listed, but marked with a caution and left out of "Select all".
+- **Ignore list:** "Ignore" in the checklist (or `/qip ignore <ID>`) stops QIP from marking or listing an item on all characters. `/qip ignore` lists them, the same command with the ID undoes it.
+- `/qip audit` writes every item with a quest relation in your bags and bank to the chat, with its quests and their state. Please add it to bug reports.
+
 ### Changed
 - The addon list shows QIP with a bag icon and a translated category.

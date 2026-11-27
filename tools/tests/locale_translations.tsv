@@ -23,7 +23,7 @@
 22	Banque	Banco	Banca	Banco
 23	Sac	Bolsa	Sacca	Bolsa
 24	Emplacement	Casilla	Scomparto	Espaço
-25	\n\nDémarre des quêtes déjà rendues et non répétables.	\n\nInicia misiones ya entregadas y no repetibles.	\n\nAvvia missioni già consegnate e non ripetibili.	\n\nInicia missões já entregues e não repetíveis.
+25	\n\nDémarre uniquement des quêtes rendues non répétables ou indisponibles.	\n\nSolo inicia misiones entregadas no repetibles o no disponibles.	\n\nAvvia solo missioni consegnate non ripetibili o non disponibili.	\n\nInicia apenas missões entregues não repetíveis ou indisponíveis.
 26	\n\nQuêtes associées déjà rendues :\n	\n\nMisiones asociadas ya entregadas:\n	\n\nMissioni associate già consegnate:\n	\n\nMissões associadas já entregues:\n
 27	\n\nAutres quêtes non rendues :	\n\nOtras misiones sin entregar:	\n\nAltre missioni non consegnate:	\n\nOutras missões não entregues:
 28	Quête	Misión	Missione	Missão
@@ -92,3 +92,23 @@
 91	Bouton : source %s, sac %s, emplacement %s, objet %s, vérifié : %s	Botón: origen %s, bolsa %s, casilla %s, objeto %s, verificado: %s	Pulsante: origine %s, borsa %s, slot %s, oggetto %s, verificato: %s	Botão: origem %s, bolsa %s, espaço %s, item %s, verificado: %s
 92	oui	sí	sì	sim
 93	non	no	no	não
+94	indisponible	no disponible	non disponibile	indisponível
+95	Clé — peut encore servir	Llave: puede seguir siendo necesaria	Chiave — potrebbe servire ancora	Chave — pode ainda ser necessária
+96	Utilisable — peut encore servir	Usable: puede seguir siendo útil	Utilizzabile — potrebbe servire ancora	Utilizável — pode ainda ser útil
+97	\n\nAttention : %s	\n\nAtención: %s	\n\nAttenzione: %s	\n\nAtenção: %s
+98	\n\nQuêtes indisponibles pour ce personnage :\n	\n\nMisiones no disponibles para este personaje:\n	\n\nMissioni non disponibili per questo personaggio:\n	\n\nMissões indisponíveis para este personagem:\n
+99	Ignorer	Ignorar	Ignora	Ignorar
+100	Hors de « Tout sélectionner »	Fuera de «Seleccionar todo»	Escluso da «Seleziona tutto»	Fora de “Selecionar tudo”
+101	QIP : ignoré (/qip ignore %d pour annuler)	QIP: ignorado (/qip ignore %d para deshacer)	QIP: ignorato (/qip ignore %d per annullare)	QIP: ignorado (/qip ignore %d para desfazer)
+102	QIP : quête encore à faire	QIP: misión aún pendiente	QIP: missione ancora da fare	QIP: missão ainda por fazer
+103	Pas encore faite et disponible pour ce personnage. Pas un reste.	Aún no hecha y disponible para este personaje. No es un resto.	Non ancora svolta e disponibile per questo personaggio. Non è un avanzo.	Ainda não feita e disponível para este personagem. Não é uma sobra.
+104	encore ouverte	aún abierta	ancora aperta	ainda aberta
+105	QIP : quêtes associées indisponibles pour ce personnage — objet de quête restant	QIP: las misiones asociadas no están disponibles para este personaje: objeto de misión sobrante	QIP: missioni associate non disponibili per questo personaggio — oggetto di missione avanzato	QIP: missões associadas indisponíveis para este personagem — item de missão sobrando
+106	Quête encore à faire	Misión aún pendiente	Missione ancora da fare	Missão ainda por fazer
+107	Ignoré	Ignorado	Ignorato	Ignorado
+108	%s sera de nouveau marqué.	%s volverá a marcarse.	%s verrà di nuovo evidenziato.	%s será marcado novamente.
+109	%s ne sera plus marqué. Annuler : /qip ignore %d	%s ya no se marcará. Deshacer: /qip ignore %d	%s non verrà più evidenziato. Annulla: /qip ignore %d	%s não será mais marcado. Desfazer: /qip ignore %d
+110	Audit : %d objets liés à des quêtes dans les sacs et la banque	Auditoría: %d objetos relacionados con misiones en bolsas y banco	Verifica: %d oggetti legati a missioni nelle borse e in banca	Auditoria: %d itens ligados a missões nas bolsas e no banco
+111	Légende : + rendue, ! active, ? ouverte, x indisponible	Leyenda: + entregada, ! activa, ? abierta, x no disponible	Legenda: + consegnata, ! attiva, ? aperta, x non disponibile	Legenda: + entregue, ! ativa, ? aberta, x indisponível
+112	Aucun objet ignoré.	No hay objetos ignorados.	Nessun oggetto ignorato.	Nenhum item ignorado.
+113	Objets ignorés : %s	Objetos ignorados: %s	Oggetti ignorati: %s	Itens ignorados: %s

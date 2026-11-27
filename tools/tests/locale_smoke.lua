@@ -52,7 +52,7 @@ ns.classifier:Invalidate();ns.RefreshList()
 check(rows()[1].name.text==EXPECTED["Item"].." 102","Missing item name fallback localized")
 check(rows()[1].quest.text==EXPECTED["Quest"].." 12 (12)","Missing quest name fallback localized")
 rows()[1].check:SetChecked(true);click(rows()[1].check);click(QIPWindow.deleteButton)
-check(TEST_POPUP.text:find(EXPECTED["\n\nStarts turned-in, non-repeatable quests."],1,true),"Starter explanation localized")
+check(TEST_POPUP.text:find(EXPECTED["\n\nStarts only turned-in, non-repeatable or unavailable quests."],1,true),"Starter explanation localized")
 quests[12].specialFlags=1;confirm()
 check(#deletes==1 and #rows()==1,"Repeatable starter remains protected in every locale")
 quests[12].specialFlags=nil;db.Quest.Get=getQuest

@@ -1,0 +1,149 @@
+-- 1.6.0 detection rules: availability per character, quests still ahead,
+-- recurring events, client quest data, cautions and the player's ignore list.
+;(function()
+    local deletesBeforeDetection = #deletes
+    for key in pairs(active) do active[key] = nil end
+    for key in pairs(inventory) do inventory[key] = nil end
+    QIPCharacterDB.bank = {}; QIPDB.enabled = true; combat = false
+    event("BANKFRAME_CLOSED")
+
+    items[130] = { class = 12 }; quests[30] = { objectives = { [3] = { { 130 } } }, requiredRaces = 1 }
+    items[131] = { class = 12 }; quests[31] = { objectives = { [3] = { { 131 } } } }
+    items[132] = { class = 12 }; quests[32] = { objectives = { [3] = { { 132 } } } }
+    quests[33] = { exclusiveTo = { 32 } }; quests[32].exclusiveTo = { 33 }
+    items[134] = { class = 12 }; quests[34] = { objectives = { [3] = { { 134 } } }, zoneOrSort = -22 }
+    items[135] = { class = 12 }; quests[35] = {}
+    items[136] = { class = 12 }; quests[36] = { objectives = { [3] = { { 136 } } } }
+    items[137] = { class = 12 }; quests[37] = { objectives = { [3] = { { 137 } } } }
+    items[138] = { class = 12 }; quests[38] = { objectives = { [3] = { { 138 } } }, requiredClasses = 4 }
+    local allIds = db.Quest.GetAllIds
+    db.Quest.GetAllIds = function()
+        local ids = allIds()
+        for id = 30, 38 do ids[#ids + 1] = id end
+        return ids
+    end
+    UnitRace = function() return "Orc", "Orc", 2 end
+    UnitClass = function() return "Warrior", "WARRIOR", 1 end
+    UnitLevel = function() return 20 end
+    ns.classifier:Begin(); while not ns.classifier:Step(50) do end
+    event("PLAYER_LEVEL_UP"); advance(0.2)
+    local c = ns.classifier
+
+    -- Availability per character.
+    check(c:IsUnavailable(30), "Race-restricted quest of another race is unavailable")
+    check(c:IsUnavailable(38), "Class-restricted quest of another class is unavailable")
+    check(not c:IsUnavailable(31), "Unrestricted quest stays available")
+    check(c:Classify(131) == "pending", "Item of a quest still ahead is pending, not a leftover")
+    check(not c:IsCompletedItem(131, C_QuestLog.IsQuestFlaggedCompleted), "Pending items never enter the checklist")
+    check(c:Classify(130) == "orphan" and c:IsCompletedItem(130, C_QuestLog.IsQuestFlaggedCompleted),
+        "Item whose only quest is unavailable is a leftover for the checklist")
+    check(c:Classify(132) == "pending", "Exclusive alternative is still ahead while neither is done")
+    completed[33] = true; c:Invalidate()
+    check(c:IsUnavailable(32) and c:IsCompletedItem(132, C_QuestLog.IsQuestFlaggedCompleted),
+        "Completing the exclusive alternative closes the other quest and lists its item")
+    active[31] = true; c:Invalidate()
+    check(c:Classify(131) == "active", "Accepting the quest makes the pending item active")
+    active[31] = nil; completed[31] = true; c:Invalidate()
+    check(c:Classify(131) == "orphan", "Turning it in makes it a leftover")
+    completed[31] = nil; c:Invalidate()
+
+    -- Recurring events count as repeatable.
+    completed[34] = true; c:Invalidate()
+    check(c:IsRepeatableQuest(34), "Seasonal quest sort is treated as repeatable")
+    check(select(2, ns.MarkerColor(134, false)) == "blue",
+        "Leftover of a yearly event gets the blue border")
+    check(select(2, ns.MarkerColor(130, false)) == "red", "One-time leftover keeps the red border")
+    check(select(2, ns.MarkerColor(131, false)) == "amber" and ns.MarkerColor(131, false).thin,
+        "Quest still ahead gets the thin amber border")
+
+    -- Bag contents for the list.
+    local function put(index, itemID, questInfo)
+        -- The inventory mock has four slots per bag.
+        local bag, slot = math.floor((index - 1) / 4), (index - 1) % 4 + 1
+        inventory[bag] = inventory[bag] or {}
+        inventory[bag][slot] = { itemID = itemID, stackCount = 1, guid = "Det-" .. itemID, hyperlink = "item:" .. itemID,
+            iconFileID = 9000 + itemID, questInfo = questInfo }
+    end
+    put(1, 130); put(2, 131); put(3, 132); put(4, 134)
+    put(5, 135, { questID = 35, isActive = false })
+    put(6, 136); put(7, 137)
+    completed[35] = true; completed[36] = true; completed[37] = true
+    C_Item.GetItemSpell = function(id) if id == 137 then return "Use", 1 end end
+
+    -- Client quest log: an active objective names item 136 for a quest QuestieDB lacks.
+    local log = { { questID = 99 } }
+    C_QuestLog.GetNumQuestLogEntries = function() return #log end
+    C_QuestLog.GetInfo = function(i) return log[i] end
+    C_QuestLog.GetQuestObjectives = function(id)
+        if id == 99 then return { { type = "item", text = "Item 136: 0/1", finished = false } } end
+    end
+    active[99] = true
+    event("QUEST_LOG_UPDATE"); advance(0.2)
+    check(c:Classify(136) == "active", "Active client objective protects an item QuestieDB maps elsewhere")
+
+    -- Client starter data: item 135 has no QuestieDB relation.
+    check(c:Classify(135) == "unknown", "Without client data the starter is unknown")
+    if not QIPWindow or not QIPWindow:IsShown() then ns.ToggleList() end
+    ns.RefreshList()
+    -- Marker updates read container quest info and learn the started quest.
+    ns.Audit()
+    check(c:Classify(135) == "orphan" and next(c:GetStartedQuests(135)) == 35, "Client reports the quest a bag item starts")
+    ns.RefreshList()
+
+    local listed = {}
+    for _, row in ipairs(visibleRows()) do listed[row.entry.itemID] = row end
+    check(listed[130] and listed[132] and listed[134] and listed[135] and listed[137],
+        "Unavailable, closed-alternative, seasonal, client-started and usable leftovers are listed")
+    check(not listed[131] and not listed[136], "Pending and client-protected items are not listed")
+    check(listed[130].quest.text:find("nicht verfügbar", 1, true), "Row names the unavailable quest")
+    check(listed[137].status.text:find("Benutzbar", 1, true) and listed[137].value.text:find("Alle wählen", 1, true),
+        "Usable item carries a caution in its row")
+
+    click(windowButton("Alle wählen"))
+    check(listed[130].check:GetChecked() and not listed[137].check:GetChecked(), "Select all skips items with a caution")
+    listed[137].check:SetChecked(true); click(listed[137].check)
+    check(listed[137].check:GetChecked(), "Caution items can still be checked one by one")
+    click(windowButton("Auswahl leeren"))
+
+    -- Tooltips.
+    GameTooltip:SetOwner(UIParent); GameTooltip:SetHyperlink("item:131")
+    local function has(text)
+        for _, line in ipairs(GameTooltip.lines or {}) do if line.text:find(text, 1, true) then return true end end
+    end
+    check(has("Quest steht noch aus") and has("Quest 31") and has("noch offen"), "Pending tooltip names the quest still ahead")
+    GameTooltip:SetHyperlink("item:130")
+    check(has("nicht verfügbar") and has("Quest 30"), "Unavailable tooltip names the closed quest")
+
+    -- Ignore list.
+    local messages = {}
+    DEFAULT_CHAT_FRAME.AddMessage = function(_, text) messages[#messages + 1] = text end
+    listed[130].ignore.scripts.OnClick(listed[130].ignore, "LeftButton")
+    check(QIPDB.ignore[130] and c:Classify(130) == "ignored", "Row button adds the item to the ignore list")
+    ns.RefreshList()
+    local stillListed = false
+    for _, row in ipairs(visibleRows()) do if row.entry.itemID == 130 then stillListed = true end end
+    check(not stillListed and ns.MarkerColor(130, false) == nil, "Ignored items are neither listed nor marked")
+    GameTooltip:SetHyperlink("item:130")
+    check(has("/qip ignore 130"), "Tooltip explains how to undo ignoring")
+    SlashCmdList.QUESTITEMPURGE("ignore")
+    check(messages[#messages]:find("130", 1, true), "/qip ignore lists ignored items")
+    SlashCmdList.QUESTITEMPURGE("ignore 130")
+    check(not QIPDB.ignore[130] and c:Classify(130) == "orphan", "/qip ignore <ID> undoes ignoring")
+
+    -- Audit.
+    local before = #messages
+    SlashCmdList.QUESTITEMPURGE("audit")
+    local auditText = table.concat(messages, "\n", before + 1)
+    check(auditText:find("130 ", 1, true) and auditText:find("30x", 1, true) and auditText:find("31?", 1, true),
+        "Audit lists items with quest states")
+    DEFAULT_CHAT_FRAME.AddMessage = function() end
+
+    -- Never deletes anything by itself.
+    check(#deletes == deletesBeforeDetection, "Detection changes never touch the inventory")
+
+    C_Item.GetItemSpell = nil
+    C_QuestLog.GetNumQuestLogEntries, C_QuestLog.GetInfo, C_QuestLog.GetQuestObjectives = nil, nil, nil
+    UnitRace, UnitClass, UnitLevel = nil, nil, nil
+    active[99] = nil
+    db.Quest.GetAllIds = allIds
+end)()

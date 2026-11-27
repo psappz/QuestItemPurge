@@ -23,63 +23,13 @@ suite = (ROOT / 'tools/tests/test_addon.lua').read_text()
 deletion_suite = (ROOT / 'tools/tests/deletion_test_cases.lua').read_text()
 deletion_suite = deletion_suite.replace('-- Capture the real Lua-created', (ROOT / 'tools/tests/starter_test_cases.lua').read_text() + '\n-- Capture the real Lua-created')
 bag_suite = (ROOT / 'tools/tests/bag_addon_test_cases.lua').read_text()
-suite = suite.replace('return passed', deletion_suite + '\n' + bag_suite + '\nreturn passed')
+detection_suite = (ROOT / 'tools/tests/detection_test_cases.lua').read_text()
+suite = suite.replace('return passed', deletion_suite + '\n' + bag_suite + '\n' + detection_suite + '\nreturn passed')
 count = lua.execute(suite)
 print(f'PASS: {count} behavioral checks (Lua 5.1, simulated WoW UI and inventory).')
 
-# Load the installed provider's actual schema and read layer against its baked
-# metadata. Decode using Python equivalents of the client's CBOR/base64/zlib APIs.
-real = LuaRuntime(unpack_returned_tuples=True)
-provider = real.table()
-def load_provider(relative):
-    function = real.eval('function(code,name) return assert(loadstring(code,name)) end')((QDB / relative).read_text(), relative)
-    return function('QuestieDB', provider)
-
-load_provider('src/meta/normalize.lua')
-load_provider('src/meta/itemMeta.lua')
-load_provider('src/meta/questMeta.lua')
-load_provider('src/read/shared.lua')
-metadata = dict(re.findall(r'^## ([^:]+):\s*(.*)$', (QDB / 'QuestieDB_Forever.toc').read_text(), re.M))
-def stored(key):
-    value = metadata.get(key)
-    if value and value.startswith('~'):
-        value = ''.join(metadata[key + '-' + str(i)] for i in range(1, int(value.strip('~')) + 1))
-    return value
-def convert(value):
-    if isinstance(value, dict):
-        result = real.table()
-        for key, child in value.items():
-            if child is not None: result[key] = convert(child)
-        return result
-    if isinstance(value, (list, tuple)):
-        result = real.table()
-        for i, child in enumerate(value, 1):
-            if child is not None: result[i] = convert(child)
-        return result
-    if isinstance(value, bytes): return value.decode('utf-8')
-    return value
-
-for entity in ['Quest', 'Item']:
-    prefix = f'X-{entity}-'
-    ids = cbor2.loads(zlib.decompress(base64.b64decode(stored(prefix + 'IDS'))))
-    ids_table, ids_map = convert(ids), convert({item_id: True for item_id in ids})
-    cache = {}
-    def read_field(item_id, field, prefix=prefix, cache=cache):
-        key = prefix + str(item_id)
-        if item_id not in cache:
-            encoded = stored(key + '-S')
-            cache[item_id] = cbor2.loads(base64.b64decode(encoded)) if encoded else {}
-        scalar = cache[item_id]
-        if isinstance(scalar, list):
-            if 1 <= field <= len(scalar): return convert(scalar[field - 1])
-        elif field in scalar:
-            return convert(scalar[field])
-        encoded = stored(key + '-' + str(field))
-        return convert(cbor2.loads(base64.b64decode(encoded))) if encoded else None
-    backend = real.table()
-    backend.readField = read_field
-    backend.getAllIds = lambda ids_table=ids_table, ids_map=ids_map: (ids_table, ids_map)
-    provider[entity] = provider.shared.CreateEntity(provider.Meta[entity], backend)
+from qdb_loader import load_questiedb
+real, provider = load_questiedb()
 
 real_ns = real.table()
 real.execute((ADDON / 'Classifier.lua').read_text(), 'QuestItemPurge', real_ns)

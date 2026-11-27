@@ -100,16 +100,42 @@ end
 local function QuestNames(entry, completedOnly)
     local _, associations = ns.classifier:Classify(entry.itemID)
     local ids, names = {}, {}
+    local unavailable = {}
     for questID in pairs(associations or {}) do
-        if not completedOnly or C_QuestLog.IsQuestFlaggedCompleted(questID) then ids[#ids + 1] = questID end
+        if not completedOnly or C_QuestLog.IsQuestFlaggedCompleted(questID) then ids[#ids + 1] = questID
+        elseif ns.classifier:IsUnavailable(questID) then
+            ids[#ids + 1] = questID
+            unavailable[questID] = true
+        end
     end
     table.sort(ids)
     for _, id in ipairs(ids) do
         local name = ns.provider.Quest.Get(id, "name")
         if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. id end
-        names[#names + 1] = string.format("%s (%d)", name, id)
+        names[#names + 1] = string.format("%s (%d)", name, id) ..
+            (unavailable[id] and (" — " .. L("nicht verfügbar", "unavailable")) or "")
     end
     return names
+end
+
+-- Leftovers that may still be useful outside quests: listed, but never part of
+-- "Select all" and named in the row and in the confirmation.
+local function Caution(entry)
+    local classID = ns.GetItemCategory and ns.GetItemCategory(entry.itemID)
+    if classID == 13 or (Enum.BagIndex.Keyring and entry.bag == Enum.BagIndex.Keyring) then
+        return L("Schlüssel – evtl. noch nötig", "Key — may still be needed")
+    end
+    if C_Item.GetItemSpell and C_Item.GetItemSpell(entry.itemID) then
+        return L("Benutzbar – evtl. noch nützlich", "Usable — may still be useful")
+    end
+end
+
+local function AnyCompleted(itemID)
+    local _, associations = ns.classifier:Classify(itemID)
+    for questID in pairs(associations or {}) do
+        if C_QuestLog.IsQuestFlaggedCompleted(questID) then return true end
+    end
+    return false
 end
 
 local function Notice(text, chat)
@@ -269,9 +295,17 @@ AdvanceBatch = function(run)
                     entry.bank and L("Bank", "Bank") or L("Tasche", "Bag"), entry.bag, L("Platz", "Slot"), entry.slot)
                 local isStarter = next(ns.classifier:GetStartedQuests(entry.itemID)) ~= nil
                 if isStarter then
-                    details = details .. L("\n\nStartet bereits abgegebene, nicht wiederholbare Quests.", "\n\nStarts turned-in, non-repeatable quests.")
+                    details = details .. L("\n\nStartet nur abgegebene, nicht wiederholbare oder für diesen Charakter nicht verfügbare Quests.",
+                        "\n\nStarts only turned-in, non-repeatable or unavailable quests.")
                 end
-                details = details .. L("\n\nZugehörige bereits abgegebene Quests:\n", "\n\nAssociated turned-in quests:\n") .. table.concat(QuestNames(entry, true), "\n")
+                local caution = Caution(entry)
+                if caution then details = details .. string.format(L("\n\nAchtung: %s", "\n\nCaution: %s"), caution) end
+                if AnyCompleted(entry.itemID) then
+                    details = details .. L("\n\nZugehörige bereits abgegebene Quests:\n", "\n\nAssociated turned-in quests:\n")
+                else
+                    details = details .. L("\n\nFür diesen Charakter nicht verfügbare Quests:\n", "\n\nQuests unavailable to this character:\n")
+                end
+                details = details .. table.concat(QuestNames(entry, true), "\n")
                 local kind, other = ns.classifier:GetSharedQuestWarning(entry.itemID, C_QuestLog.IsQuestFlaggedCompleted)
                 if kind then
                     details = details .. L("\n\nWeitere nicht abgegebene Quests:", "\n\nOther unfinished quests:")
@@ -339,7 +373,12 @@ local function MakeRow(index)
     row.status = UI.Text(row, 11)
     row.status:SetPoint("TOPLEFT", 652, -12); row.status:SetWidth(188)
     row.value = UI.Text(row, 10, C.muted)
-    row.value:SetPoint("TOPLEFT", 652, -34); row.value:SetWidth(188)
+    row.value:SetPoint("TOPLEFT", 652, -34); row.value:SetWidth(110)
+    row.value:SetWordWrap(false)
+    row.ignore = UI.Button(row, L("Ignorieren", "Ignore"), 70, function()
+        if row.entry then ns.ToggleIgnored(row.entry.itemID) end
+    end)
+    row.ignore:SetPoint("BOTTOMRIGHT", -8, 8)
     row.check:SetScript("OnClick", function(check)
         SetSelected(row.entry, check:GetChecked())
         ns.RefreshList()
@@ -399,6 +438,7 @@ RefreshList = function(bagEntries, bankEntries)
             entry.bag, L("Platz", "Slot"), entry.slot, entry.bank and not ns.bankOpen and L(" · gespeicherter Bankinhalt", " · cached bank contents") or ""))
         local names = QuestNames(entry, true)
         row.quest:SetText((names[1] or "—") .. (#names > 1 and string.format(L("\n+ %d weitere", "\n+ %d more"), #names - 1) or ""))
+        entry.caution = Caution(entry)
         if entry.sale == "sellable" then
             saleCount, saleValue = saleCount + 1, saleValue + entry.value
             row.status:SetText(L("Beim Händler verkaufen", "Sell to a vendor")); row.status:SetTextColor(unpack(C.green))
@@ -406,6 +446,9 @@ RefreshList = function(bagEntries, bankEntries)
         elseif entry.sale == "unknown" then
             row.status:SetText(L("Verkaufswert wird geprüft", "Checking vendor value")); row.status:SetTextColor(unpack(C.muted))
             row.value:SetText(L("Bleibt vorerst erhalten", "Kept until confirmed"))
+        elseif entry.caution then
+            row.status:SetText(entry.caution); row.status:SetTextColor(1, 0.62, 0.1)
+            row.value:SetText(L("Nicht in „Alle wählen“", "Not in “Select all”"))
         else
             local warning = ns.classifier:GetSharedQuestWarning(entry.itemID, C_QuestLog.IsQuestFlaggedCompleted)
             row.status:SetText(warning and L("Weitere Questverwendung", "Other quest uses") or L("Löschen prüfen", "Review for deletion"))
@@ -470,7 +513,9 @@ local function CreateWindow()
     window.selectedValue = Card(318, L("AUSGEWÄHLT", "SELECTED"))
     window.vendorValue, window.vendorLabel = Card(616, L("BEIM HÄNDLER VERKAUFBAR", "SELLABLE AT A VENDOR"))
     local all = UI.Button(window, L("Alle wählen", "Select all"), 108, function()
-        for _, entry in ipairs(entries) do SetSelected(entry, true) end
+        for _, entry in ipairs(entries) do
+            if not entry.caution then SetSelected(entry, true) end
+        end
         ns.RefreshList()
     end)
     all:SetPoint("TOPLEFT", 20, -153)

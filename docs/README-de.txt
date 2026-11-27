@@ -24,8 +24,11 @@ toggles markings. Check individual stacks, then review each deletion separately.
 Sellable items are always kept. Slash command names remain the same in all locales.
 
 MARKIERUNGEN
-Rot: Ein echtes Questitem besitzt bekannte Questzuordnungen, aber keine davon
-steht im aktuellen Questlog. Auch bereits abgegebene Quests werden berücksichtigt.
+Rot: Ein echtes Questitem ist übrig: Eine zugehörige Quest ist abgegeben, oder
+keine zugehörige Quest ist für diesen Charakter erreichbar (ab 1.6.0).
+Bernstein (dünn, ab 1.6.0): Die Quest steht noch aus – weder abgegeben noch
+angenommen, aber für diesen Charakter erreichbar. Kein Rest, nicht in der Liste.
+Blau (ab 1.6.0): Übrig, aber nur für wiederholbare Quests oder jährliche Events.
 Erfüllte, aber noch nicht abgegebene Quests zählen weiterhin als aktiv.
 Ein roter Rand bedeutet nicht automatisch, dass das Item nie wieder benötigt wird.
 
@@ -173,10 +176,13 @@ BEFEHLE
 /qip refresh        QuestieDB-Zuordnungen neu einlesen
 /qip item 12345     Questzuordnungen einer Item-ID anzeigen
 /qip hover          Diagnose des Item-Buttons unter dem Mauszeiger
+/qip ignore 12345   Item nie mehr markieren/listen (erneut: aufheben)
+/qip ignore         Ignorierte Items anzeigen
+/qip audit          Alle Items mit Questbezug samt Queststatus in den Chat
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-356 Verhaltenstests (davon 33 für die generische Taschen-Addon-Erkennung, 1.6.0) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+389 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 32 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

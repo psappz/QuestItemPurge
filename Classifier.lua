@@ -1,8 +1,22 @@
 local _, ns = ...
 
 -- Kept independent of frames so the decision can be tested with the real provider.
-function ns.NewClassifier(db, isOnQuest, getItemCategory)
-    local self = { ready = false, cache = {}, reverse = {}, starters = {}, processed = 0 }
+-- QuestSort IDs (negative zoneOrSort) of holidays and recurring events: their
+-- quests come back every year, so their items count as repeatable uses.
+local RECURRING_SORTS = {
+    [-404] = true, [-402] = true, [-378] = true, [-376] = true, [-375] = true, [-374] = true,
+    [-370] = true, [-369] = true, [-366] = true, [-364] = true, [-41] = true, [-22] = true, [-21] = true,
+}
+
+local function HasFlag(value, flag)
+    return type(value) == "number" and flag > 0 and value % (flag * 2) >= flag
+end
+
+-- isCompleted is optional: without it the classifier keeps the 1.5 rules (no
+-- "pending" state, no availability checks that depend on quest history).
+function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
+    local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, processed = 0 }
+    local character, clientNeeds, ignored
     local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy" }
     local ids, cursor
 
@@ -16,9 +30,35 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
         self.cache = {}
     end
 
+    -- raceID/classID as returned by UnitRace/UnitClass; masks use bit (id - 1).
+    function self:SetCharacter(raceID, classID, level)
+        character = {
+            raceBit = type(raceID) == "number" and raceID > 0 and 2 ^ (raceID - 1) or nil,
+            classBit = type(classID) == "number" and classID > 0 and 2 ^ (classID - 1) or nil,
+            level = type(level) == "number" and level or nil,
+        }
+        self:Invalidate()
+    end
+
+    -- fn(itemID) -> questID when an active quest log objective names this item.
+    function self:SetClientObjectiveCheck(fn) clientNeeds = fn; self:Invalidate() end
+
+    -- Account-wide set of item IDs the player never wants marked or listed.
+    function self:SetIgnored(set) ignored = set; self:Invalidate() end
+
+    -- The client reports the quest a bag item starts; remember it for items
+    -- QuestieDB does not connect to that quest.
+    function self:LearnClientStarter(itemID, questID)
+        if type(itemID) ~= "number" or type(questID) ~= "number" or questID <= 0 then return end
+        if self.clientStarters[itemID] and self.clientStarters[itemID][questID] then return end
+        add(self.clientStarters, itemID, questID)
+        self.cache[itemID] = nil
+    end
+
     function self:GetStartedQuests(itemID)
         local quests = {}
         for questID in pairs(self.starters[itemID] or {}) do quests[questID] = true end
+        for questID in pairs(self.clientStarters[itemID] or {}) do quests[questID] = true end
         local starter = db.Item.Get(itemID, "startQuest")
         if type(starter) == "number" and starter > 0 then quests[starter] = true end
         return quests
@@ -69,8 +109,35 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
         return false
     end
 
+    -- Permanently unavailable to this character: wrong race/class, too high a
+    -- level, or closed by a mutually exclusive / follow-up / breadcrumb target
+    -- quest. Missing prerequisites are NOT unavailability (they can still come).
+    function self:IsUnavailable(questID)
+        if type(questID) ~= "number" or not db.Quest.Exists(questID) then return false end
+        if character then
+            local races = db.Quest.Get(questID, "requiredRaces")
+            if character.raceBit and type(races) == "number" and races > 0 and not HasFlag(races, character.raceBit) then return true end
+            local classes = db.Quest.Get(questID, "requiredClasses")
+            if character.classBit and type(classes) == "number" and classes > 0 and not HasFlag(classes, character.classBit) then return true end
+            local maxLevel = db.Quest.Get(questID, "requiredMaxLevel")
+            if character.level and type(maxLevel) == "number" and maxLevel > 0 and character.level > maxLevel then return true end
+        end
+        if not isCompleted then return false end
+        local function closed(other, activeCounts)
+            return type(other) == "number" and other > 0 and other ~= questID and
+                (isCompleted(other) or (activeCounts and isOnQuest(other)))
+        end
+        for _, other in ipairs(db.Quest.Get(questID, "exclusiveTo") or {}) do
+            if closed(other, true) then return true end
+        end
+        return closed(db.Quest.Get(questID, "nextQuestInChain"), true) or
+            closed(db.Quest.Get(questID, "breadcrumbForQuestId"), true) or
+            closed(db.Quest.Get(questID, "availableUntilCompleted"), false)
+    end
+
     function self:Classify(itemID)
         if type(itemID) ~= "number" or itemID <= 0 then return "unrelated" end
+        if ignored and ignored[itemID] then return "ignored", {} end
         if not self.ready then return "loading" end
         if self.cache[itemID] then
             return self.cache[itemID].status, self.cache[itemID].quests
@@ -84,10 +151,17 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
         local starter = db.Item.Get(itemID, "startQuest")
         -- Numeric provider fields use zero for "not set".
         if type(starter) == "number" and starter > 0 then quests[starter] = true end
+        for questID in pairs(self.clientStarters[itemID] or {}) do quests[questID] = true end
 
         local status = "unrelated"
         local questItem = self:IsQuestItem(itemID)
-        if next(quests) then
+        -- The client's own quest log is a second source: an item named by an
+        -- active objective is needed, even when QuestieDB lacks the association.
+        local logQuest = clientNeeds and clientNeeds(itemID)
+        if type(logQuest) == "number" and logQuest > 0 then
+            quests[logQuest] = true
+            status = questItem and "active" or "active_material"
+        elseif next(quests) then
             -- Normal goods never become obsolete quest items merely because
             -- they occur in the database (cloth turn-ins, food, ore, etc.).
             status = questItem and "orphan" or "unrelated"
@@ -98,6 +172,16 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
                     status = questItem and "active" or "active_material"
                     break
                 end
+            end
+            if status == "orphan" and isCompleted then
+                -- Nothing turned in yet, but a quest this character can still do:
+                -- the item is ahead of its quest, not left over.
+                local anyCompleted, anyAhead = false, false
+                for questID in pairs(quests) do
+                    if isCompleted(questID) then anyCompleted = true
+                    elseif not self:IsUnavailable(questID) then anyAhead = true end
+                end
+                if anyAhead and not anyCompleted then status = "pending" end
             end
         elseif not db.Item.Exists(itemID) or questItem then
             -- Missing associations cannot prove that a quest item is obsolete.
@@ -113,19 +197,25 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
         local started = self:GetStartedQuests(itemID)
         if next(started) then
             -- A consumed/referenced item may also start a different quest. Only
-            -- offer a starter when every known start is completed and one-time.
+            -- offer a starter when every known start is completed and one-time,
+            -- or permanently unavailable to this character.
             for questID in pairs(started) do
-                if not db.Quest.Exists(questID) or not isCompleted(questID) or
-                    self:IsRepeatableQuest(questID) then return false end
+                if not db.Quest.Exists(questID) then return false end
+                local done = isCompleted(questID) and not self:IsRepeatableQuest(questID)
+                if not done and not self:IsUnavailable(questID) then return false end
             end
             return true
         end
+        local allUnavailable = next(quests) ~= nil
         for questID in pairs(quests) do
             -- Other uses (including faction alternatives and repeatable quests)
             -- belong in the warning, not in a filter that hides this leftover.
             if isCompleted(questID) then return true end
+            if not self:IsUnavailable(questID) then allUnavailable = false end
         end
-        return false
+        -- Never turned in, but no associated quest can ever be done by this
+        -- character (other faction/race/class, closed alternative).
+        return allUnavailable
     end
 
     function self:IsRepeatableQuest(questID)
@@ -135,12 +225,13 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory)
         local special = db.Quest.Get(questID, "specialFlags")
         local flags = db.Quest.Get(questID, "questFlags")
         return hasFlag(special, 1) or hasFlag(flags, 4096) or
-            hasFlag(flags, 32768) or hasFlag(flags, 65536)
+            hasFlag(flags, 32768) or hasFlag(flags, 65536) or
+            RECURRING_SORTS[db.Quest.Get(questID, "zoneOrSort")] == true
     end
 
     function self:GetSharedQuestWarning(itemID, isCompleted)
         local status, quests = self:Classify(itemID)
-        if status ~= "orphan" and status ~= "active" and status ~= "active_material" then return nil end
+        if status ~= "orphan" and status ~= "pending" and status ~= "active" and status ~= "active_material" then return nil end
         local total, pending, kind = 0, {}, nil
         for questID in pairs(quests or {}) do
             total = total + 1

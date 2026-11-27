@@ -14,12 +14,16 @@ Turned-in quests leave things behind: a letter that started a chain, a relic nob
 
 QIP reads the quest data from QuestieDB and compares it with your quest log:
 
-- **Red border** – a real quest item that no quest in your log needs any more.
+- **Red border** – a real quest item that is left over: a quest it belongs to is turned in, or no quest it belongs to is available to your character.
+- **Thin amber border** – the quest is still ahead of you (not done, not accepted, but available). Not a leftover.
+- **Blue border** – left over, but only used by repeatable quests or yearly events, so you may need it again.
 - **Green border** – a normal trade good that an *active* quest asks for. Ordinary materials are never treated as junk just because an old quest once used them.
 - **Yellow triangle (!)** – other quests you have not turned in yet still use this item.
 - **Blue triangle (!)** – the remaining uses are repeatable (daily, weekly, monthly) quests.
 
 The item tooltip explains every marking and names the quests involved.
+
+QIP also understands **which quests your character can still do**: quests of other races, classes or factions, closed alternatives and finished chains count as done. And it double-checks with the game itself – items named in your quest log's objectives are always protected, and quest starters the game reports are recognised even when QuestieDB lacks them.
 
 ---
 
@@ -33,7 +37,9 @@ Left-click the minimap icon to open the checklist. It lists every leftover quest
 - Right before each question and again before each deletion QIP checks everything once more: the checkbox, slot, item, amount, quest status, bank access, combat and vendor price. Moved or changed stacks have to be checked again.
 - Nothing is ever deleted without your checkbox **and** your click for that stack. No automatic selling, no automatic deletion.
 
-Quest starter items are handled extra carefully: they are only listed when every quest they start is turned in and not repeatable.
+Quest starter items are handled extra carefully: they are only listed when every quest they start is turned in and not repeatable, or unavailable to your character.
+
+Keys and items with a use effect are listed with a caution and are never part of **Select all**. Anything you want to keep for good: click **Ignore** in its row – QIP will not mark or list it again on any character (`/qip ignore <ID>` undoes it).
 
 ---
 
@@ -68,6 +74,8 @@ Open your bank once with QIP enabled. QIP remembers its content per character, s
 | `/qip width 1-6` | Border width |
 | `/qip refresh` | Re-read QuestieDB |
 | `/qip item <ID>` | Show the quests of an item |
+| `/qip ignore <ID>` | Stop or resume marking an item (`/qip ignore` lists them) |
+| `/qip audit` | List every item with a quest relation and its quests |
 | `/qip hover` | Explain the item button under the mouse |
 
 Minimap icon: **left-click** checklist, **right-click** markings on/off, **drag** to move.
@@ -82,7 +90,7 @@ English, Deutsch, Français, Español (EU and LatAm), Italiano, Português (Bras
 
 ## Good to know
 
-- A red border means *no quest in your log needs this item*. It does not promise that the game will never use it again – read the tooltip before you delete.
+- A red border means *the item is left over for this character*. It does not promise that the game will never use it again – read the tooltip before you delete.
 - QIP uses QuestieDB's data. If an association is missing or wrong there, please report it to QuestieDB.
 - QIP never sells anything and never deletes without your confirmation.
 
@@ -90,6 +98,6 @@ English, Deutsch, Français, Español (EU and LatAm), Italiano, Português (Bras
 
 ## Feedback
 
-Found an item that is marked wrongly or a bag addon that shows no markings? Please open an issue on [GitHub](https://github.com/psappz/QuestItemPurge/issues) with the item ID (`/qip item <ID>`) or the `/qip hover` line.
+Found an item that is marked wrongly or a bag addon that shows no markings? Please open an issue on [GitHub](https://github.com/psappz/QuestItemPurge/issues) with the item ID (`/qip item <ID>`), the `/qip audit` output or the `/qip hover` line.
 
 More addons for WoW Forever: [psappz on CurseForge](https://www.curseforge.com/members/psappz/projects)
