@@ -1,0 +1,4 @@
+# Offline Lua 5.1 harness and decoding of the locally installed QuestieDB.
+lupa==2.8
+cbor2==6.3.0
+# Optional only for offline previews: Pillow (plus local font path adjustment).

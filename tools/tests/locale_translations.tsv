@@ -1,0 +1,89 @@
+0	Cochez les objets à examiner. Les objets vendables sont conservés.	Marca los objetos que quieras revisar. Se conservan los que se pueden vender.	Seleziona gli oggetti da esaminare. Quelli vendibili vengono conservati.	Marque os itens que deseja revisar. Itens vendáveis são mantidos.
+1	Examen arrêté. Les objets restants sont conservés.	Revisión detenida. Se conservan los objetos restantes.	Esame interrotto. Gli oggetti rimanenti vengono conservati.	Revisão interrompida. Os itens restantes são mantidos.
+2	Indisponible en combat.	No disponible en combate.	Non disponibile in combattimento.	Indisponível em combate.
+3	Ouvrez d’abord votre banque.	Abre primero tu banco.	Apri prima la banca.	Abra seu banco primeiro.
+4	Libérez d’abord le curseur.	Vacía primero el cursor.	Libera prima il cursore.	Libere o cursor primeiro.
+5	Cette pile ne peut pas être détruite en toute sécurité.	No se puede destruir esta pila de forma segura.	Questa pila non può essere distrutta in sicurezza.	Esta pilha não pode ser destruída com segurança.
+6	Chargement des données de quêtes.	Cargando datos de misiones.	Caricamento dei dati delle missioni.	Carregando dados de missões.
+7	État de quête modifié : cet objet est conservé.	El estado de la misión ha cambiado: se conserva este objeto.	Stato della missione cambiato: l’oggetto viene conservato.	O estado da missão mudou: este item será mantido.
+8	Pile modifiée, déplacée ou verrouillée.	La pila ha cambiado, se ha movido o está bloqueada.	Pila modificata, spostata o bloccata.	A pilha foi alterada, movida ou bloqueada.
+9	La pile cochée n’est plus à cet emplacement.	La pila marcada ya no está en esta casilla.	La pila selezionata non si trova più in questo scomparto.	A pilha marcada não está mais neste espaço.
+10	Cet objet appartient à une quête active.	Este objeto pertenece a una misión activa.	Questo oggetto serve per una missione attiva.	Este item pertence a uma missão ativa.
+11	Peut être vendu à un marchand pour %s — conservé.	Se puede vender a un vendedor por %s — se conserva.	Vendibile a un mercante per %s — conservato.	Pode ser vendido a um comerciante por %s — mantido.
+12	Valeur de vente inconnue — conservé en attendant confirmation.	Valor de venta aún desconocido — se conserva hasta confirmarlo.	Valore di vendita sconosciuto — conservato in attesa di conferma.	Valor de venda ainda desconhecido — mantido até a confirmação.
+13	Détruire définitivement cette pile cochée ?\n\n%s	¿Destruir permanentemente esta pila marcada?\n\n%s	Distruggere definitivamente questa pila selezionata?\n\n%s	Destruir permanentemente esta pilha marcada?\n\n%s
+14	Détruire la pile	Destruir pila	Distruggi pila	Destruir pilha
+15	Arrêter l’examen	Detener revisión	Interrompi esame	Parar revisão
+16	Passer	Omitir	Salta	Ignorar
+17	Détruire la sélection (%d)	Destruir selección (%d)	Distruggi selezione (%d)	Destruir seleção (%d)
+18	%d piles · %d sélectionnées	%d pilas · %d seleccionadas	%d pile · %d selezionate	%d pilhas · %d selecionadas
+19	Examen : pile %d sur %d · Chaque pile nécessite votre confirmation.	Revisión: pila %d de %d · Cada pila requiere tu confirmación.	Esame: pila %d di %d · Ogni pila richiede la tua conferma.	Revisão: pilha %d de %d · Cada pilha exige sua confirmação.
+20	Terminé : %d destructions demandées · %d piles ignorées, dont %d vendables.	Finalizado: %d destrucciones solicitadas · %d omitidas, de ellas %d vendibles.	Finito: %d distruzioni richieste · %d saltate, di cui %d vendibili.	Concluído: %d destruições solicitadas · %d ignoradas, incluindo %d vendáveis.
+21	Objet	Objeto	Oggetto	Item
+22	Banque	Banco	Banca	Banco
+23	Sac	Bolsa	Sacca	Bolsa
+24	Emplacement	Casilla	Scomparto	Espaço
+25	\n\nDémarre des quêtes déjà rendues et non répétables.	\n\nInicia misiones ya entregadas y no repetibles.	\n\nAvvia missioni già consegnate e non ripetibili.	\n\nInicia missões já entregues e não repetíveis.
+26	\n\nQuêtes associées déjà rendues :\n	\n\nMisiones asociadas ya entregadas:\n	\n\nMissioni associate già consegnate:\n	\n\nMissões associadas já entregues:\n
+27	\n\nAutres quêtes non rendues :	\n\nOtras misiones sin entregar:	\n\nAltre missioni non consegnate:	\n\nOutras missões não entregues:
+28	Quête	Misión	Missione	Missão
+29	 (répétable)	 (repetible)	 (ripetibile)	 (repetível)
+30	\n\nQuête répétable : cet objet peut servir à nouveau.	\n\nMisión repetible: este objeto puede volver a ser necesario.	\n\nMissione ripetibile: questo oggetto potrebbe servire di nuovo.	\n\nMissão repetível: este item pode ser necessário novamente.
+31	QIP : À vendre à un marchand — ne pas détruire.	QIP: Vender a un vendedor — no destruir.	QIP: Vendi a un mercante — non distruggere.	QIP: Venda a um comerciante — não destrua.
+32	Valeur de la pile : 	Valor de la pila: 	Valore della pila: 	Valor da pilha: 
+33	QIP : Valeur de vente inconnue. Destruction bloquée.	QIP: Valor de venta desconocido. La destrucción sigue bloqueada.	QIP: Valore di vendita sconosciuto. Distruzione bloccata.	QIP: Valor de venda desconhecido. A destruição permanece bloqueada.
+34	 · contenu de banque enregistré	 · contenido del banco guardado	 · contenuto della banca salvato	 · conteúdo do banco salvo
+35	\n+ %d autres	\n+ %d más	\n+ %d altre	\n+ %d outras
+36	Vendre à un marchand	Vender a un vendedor	Vendi a un mercante	Vender a um comerciante
+37	 par pile	 por pila	 per pila	 por pilha
+38	Vérification du prix	Consultando valor de venta	Verifica valore di vendita	Verificando valor de venda
+39	Conservé en attendant	Se conserva por ahora	Conservato per ora	Mantido por enquanto
+40	Autres usages de quête	Otros usos en misiones	Altri usi nelle missioni	Outros usos em missões
+41	Examiner la destruction	Revisar para destruir	Valuta la distruzione	Revisar para destruir
+42	Ouvrir la banque	Abre el banco para destruir	Apri la banca per distruggere	Abra o banco para destruir
+43	Confirmer chaque pile	Confirmar cada pila	Conferma ogni pila	Confirmar cada pilha
+44	Aucun objet restant de quêtes rendues trouvé.	No se encontraron objetos sobrantes de misiones entregadas.	Nessun oggetto rimasto da missioni consegnate.	Nenhum item restante de missões entregues encontrado.
+45	Lecture de QuestieDB …	Leyendo QuestieDB …	Lettura di QuestieDB …	Lendo QuestieDB …
+46	%d piles vendables à un marchand	%d pilas vendibles a un vendedor	%d pile vendibili a un mercante	%d pilhas vendáveis a um comerciante
+47	Banque ouverte · contenu actuel	Banco abierto · contenido actual	Banca aperta · contenuto attuale	Banco aberto · conteúdo atual
+48	Banque : dernière visite enregistrée · ouvrir pour détruire	Banco: última visita guardada · ábrelo para destruir	Banca: ultima visita salvata · apri per distruggere	Banco: última visita salva · abra para destruir
+49	Ouvrez votre banque une fois pour enregistrer son contenu.	Visita tu banco una vez para guardar su contenido.	Visita la banca una volta per registrarne il contenuto.	Visite seu banco uma vez para registrar o conteúdo.
+50	Examiner les objets de quête restants · Garder les vendables · Confirmer chaque pile	Revisar objetos de misión sobrantes · Conservar los vendibles · Confirmar cada pila	Esamina gli oggetti di missione rimasti · Conserva quelli vendibili · Conferma ogni pila	Revise os itens de missão restantes · Mantenha os vendáveis · Confirme cada pilha
+51	PILES D’OBJETS DE QUÊTE	PILAS DE OBJETOS DE MISIÓN	PILE DI OGGETTI DI MISSIONE	PILHAS DE ITENS DE MISSÃO
+52	SÉLECTION	SELECCIONADAS	SELEZIONATE	SELECIONADAS
+53	VENDABLE À UN MARCHAND	VENDIBLE A UN VENDEDOR	VENDIBILE A UN MERCANTE	VENDÁVEL A UM COMERCIANTE
+54	Tout sélectionner	Seleccionar todo	Seleziona tutto	Selecionar tudo
+55	Tout désélectionner	Quitar selección	Deseleziona tutto	Limpar seleção
+56	Actualiser	Actualizar	Aggiorna	Atualizar
+57	OBJET ET EMPLACEMENT	OBJETO Y UBICACIÓN	OGGETTO E POSIZIONE	ITEM E LOCALIZAÇÃO
+58	QUÊTE RENDUE	MISIÓN ENTREGADA	MISSIONE CONSEGNATA	MISSÃO ENTREGUE
+59	RECOMMANDATION	RECOMENDACIÓN	CONSIGLIO	RECOMENDAÇÃO
+60	Détruire la sélection	Destruir selección	Distruggi selezione	Destruir seleção
+61	Clic gauche : objets de quêtes rendues	Clic izquierdo: objetos de misiones entregadas	Clic sinistro: oggetti di missioni consegnate	Clique esquerdo: itens de missões entregues
+62	Clic droit : activer/désactiver les marques	Clic derecho: activar/desactivar marcas	Clic destro: attiva/disattiva indicatori	Clique direito: ativar/desativar marcações
+63	Glisser : déplacer l’icône	Arrastrar: mover icono	Trascina: sposta icona	Arraste: mover ícone
+64	Marques activées.	Marcas activadas.	Indicatori attivati.	Marcações ativadas.
+65	Marques désactivées.	Marcas desactivadas.	Indicatori disattivati.	Marcações desativadas.
+66	QIP : Matériau pour une quête active	QIP: Material para una misión activa	QIP: Materiale per una missione attiva	QIP: Material para uma missão ativa
+67	Quest Item Purge (QIP) : Quête rendue — objet de quête restant	Quest Item Purge (QIP): Misión entregada — objeto de misión sobrante	Quest Item Purge (QIP): Missione consegnata — oggetto di missione rimasto	Quest Item Purge (QIP): Missão entregue — item de missão restante
+68	Aucune quête active. Toutes les quêtes associées connues ont été rendues.	Ninguna misión activa. Se han entregado todas las misiones asociadas conocidas.	Nessuna missione attiva. Tutte le missioni associate note sono state consegnate.	Nenhuma missão ativa. Todas as missões associadas conhecidas foram entregues.
+69	Aucune quête active. Autres usages de quête ci-dessous.	Ninguna misión activa. Otros usos en misiones a continuación.	Nessuna missione attiva. Altri usi nelle missioni indicati sotto.	Nenhuma missão ativa. Veja outros usos em missões abaixo.
+70	quête rendue	entregada	consegnata	entregue
+71	Une quête rendue est répétable ; cet objet peut servir à nouveau plus tard.	Una misión entregada es repetible; este objeto puede volver a ser necesario.	Una missione consegnata è ripetibile; questo oggetto potrebbe servire di nuovo.	Uma missão entregue é repetível; este item pode ser necessário novamente.
+72	Quest Item Purge (QIP) : D’autres quêtes nécessitent cet objet	Quest Item Purge (QIP): Otras misiones necesitan este objeto	Quest Item Purge (QIP): Altre missioni richiedono questo oggetto	Quest Item Purge (QIP): Outras missões precisam deste item
+73	active	activa	attiva	ativa
+74	non rendue	sin entregar	non consegnata	não entregue
+75	, répétable	, repetible	, ripetibile	, repetível
+76	QuestieDB est absent ou trop ancien.	Falta QuestieDB o su versión es demasiado antigua.	QuestieDB mancante o troppo vecchio.	QuestieDB ausente ou desatualizado.
+77	Client non pris en charge (Forever 16001 requis).	Cliente no compatible (se requiere Forever 16001).	Client non supportato (richiede Forever 16001).	Cliente não compatível (requer Forever 16001).
+78	Reconstruction des associations QuestieDB.	Reconstruyendo asociaciones de QuestieDB.	Ricostruzione delle associazioni QuestieDB.	Reconstruindo associações do QuestieDB.
+79	Aucune quête active	Ninguna misión activa	Nessuna missione attiva	Nenhuma missão ativa
+80	Quête active	Misión activa	Missione attiva	Missão ativa
+81	Matériau pour une quête active	Material para una misión activa	Materiale per una missione attiva	Material para uma missão ativa
+82	Chargement des données	Cargando datos	Caricamento dati	Carregando dados
+83	Aucune association fiable	Sin asociación fiable	Nessuna associazione affidabile	Sem associação confiável
+84	Aucune association de quête	Sin asociación de misión	Nessuna associazione a missioni	Sem associação de missão
+85	 (active)	 (activa)	 (attiva)	 (ativa)
+86	activé	activado	attivo	ativado
+87	désactivé	desactivado	disattivo	desativado
+88	%s ; QuestieDB : %s (%d quêtes) ; Baganator : %s	%s; QuestieDB: %s (%d misiones); Baganator: %s	%s; QuestieDB: %s (%d missioni); Baganator: %s	%s; QuestieDB: %s (%d missões); Baganator: %s

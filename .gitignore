@@ -1,0 +1,5 @@
+.release/
+.DS_Store
+*.zip
+__pycache__/
+tools/tests/venv/
