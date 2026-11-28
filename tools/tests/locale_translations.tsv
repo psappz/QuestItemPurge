@@ -117,3 +117,8 @@
 116	QIP : récompense de quête sans utilisation connue	QIP: recompensa de misión sin uso conocido	QIP: ricompensa di missione senza uso noto	QIP: recompensa de missão sem uso conhecido
 117	QIP : associé via le texte de quête (nom de l'objet)	QIP: asociado por el texto de la misión (nombre del objeto)	QIP: associato tramite il testo della missione (nome dell'oggetto)	QIP: associado pelo texto da missão (nome do item)
 118	Récompense de quête	Recompensa de misión	Ricompensa di missione	Recompensa de missão
+119	Ces objets servent souvent aux donjons, invocations ou à la fabrication. QIP ne propose pas de le détruire.	Estos objetos suelen servir para mazmorras, invocaciones o fabricación. QIP no sugiere destruirlo.	Questi oggetti servono spesso per spedizioni, evocazioni o creazione. QIP non ne suggerisce la distruzione.	Esses itens costumam servir a masmorras, invocações ou criação. O QIP não sugere destruí-lo.
+120	QIP : à garder — objet utilisable sans quête ouverte	QIP: conservar: objeto usable sin misión abierta	QIP: da tenere — oggetto utilizzabile senza missione aperta	QIP: manter — item utilizável sem missão aberta
+121	Il peut invoquer un boss, créer un objet ou servir d'outil. QIP ne propose pas de le détruire.	Puede invocar a un jefe, crear un objeto o servir de herramienta. QIP no sugiere destruirlo.	Può evocare un boss, creare un oggetto o servire da strumento. QIP non ne suggerisce la distruzione.	Pode invocar um chefe, criar um item ou servir de ferramenta. O QIP não sugere destruí-lo.
+122	Utiliser : 	Uso: 	Uso: 	Uso: 
+123	À garder (utilisable)	Conservar (usable)	Da tenere (utilizzabile)	Manter (utilizável)

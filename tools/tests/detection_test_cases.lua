@@ -25,7 +25,7 @@
     local allIds = db.Quest.GetAllIds
     db.Quest.GetAllIds = function()
         local ids = allIds()
-        for id = 30, 44 do if quests[id] then ids[#ids + 1] = id end end
+        for id = 30, 60 do if quests[id] then ids[#ids + 1] = id end end
         return ids
     end
     UnitRace = function() return "Orc", "Orc", 2 end
@@ -114,17 +114,14 @@
 
     local listed = {}
     for _, row in ipairs(visibleRows()) do listed[row.entry.itemID] = row end
-    check(listed[130] and listed[132] and listed[134] and listed[135] and listed[137],
-        "Unavailable, closed-alternative, seasonal, client-started and usable leftovers are listed")
+    check(listed[130] and listed[132] and listed[134] and listed[135],
+        "Unavailable, closed-alternative, seasonal and client-started leftovers are listed")
     check(not listed[131] and not listed[136], "Pending and client-protected items are not listed")
+    check(not listed[137] and c:Classify(137) == "keep", "Usable quest item without open quest is kept, not listed")
+    check(select(2, ns.MarkerColor(137, false)) == "blue", "Kept usable item gets the blue border")
     check(listed[130].quest.text:find("nicht verfügbar", 1, true), "Row names the unavailable quest")
-    check(listed[137].status.text:find("Benutzbar", 1, true) and listed[137].value.text:find("Alle wählen", 1, true),
-        "Usable item carries a caution in its row")
-
     click(windowButton("Alle wählen"))
-    check(listed[130].check:GetChecked() and not listed[137].check:GetChecked(), "Select all skips items with a caution")
-    listed[137].check:SetChecked(true); click(listed[137].check)
-    check(listed[137].check:GetChecked(), "Caution items can still be checked one by one")
+    check(listed[130].check:GetChecked(), "Select all checks ordinary leftovers")
     click(windowButton("Auswahl leeren"))
 
     -- Tooltips.
@@ -135,6 +132,8 @@
     check(has("Quest steht noch aus") and has("Quest 31") and has("noch offen"), "Pending tooltip names the quest still ahead")
     GameTooltip:SetHyperlink("item:130")
     check(has("nicht verfügbar") and has("Quest 30"), "Unavailable tooltip names the closed quest")
+    GameTooltip:SetHyperlink("item:137")
+    check(has("Behalten") and has("Benutzen: Use"), "Kept item explains why and names its use")
 
     -- Ignore list.
     local messages = {}
@@ -185,6 +184,38 @@
     check(has("Questbelohnung ohne bekannte Verwendung") and has("Quest 43"), "Reward tooltip names the reward quest")
     GameTooltip:SetHyperlink("item:142")
     check(has("Questtext"), "Tooltip says the item was matched by quest text")
+
+    -- Probable quest items: "Miscellaneous" without vendor value, not a reagent, not sold.
+    items[145] = { class = 15, subClass = 0, name = "Strange Trinket" }; quests[45] = { objectives = { [3] = { { 145 } } } }
+    items[146] = { class = 15, subClass = 0, name = "Sold Trinket", vendors = { 1 } }
+    items[147] = { class = 15, subClass = 0, name = "Vendor Junk" }; prices[147] = 5
+    items[148] = { class = 7, name = "Linen Bolt" }
+    c:Begin(); while not c:Step(50) do end
+    check(c:IsQuestItem(145) and not c:IsQuestItem(146) and not c:IsQuestItem(147) and not c:IsQuestItem(148),
+        "Misc items without value count as quest items; sold, valued or trade goods do not")
+    completed[45] = true; c:Invalidate()
+    check(c:Classify(145) == "orphan" and c:IsCompletedItem(145, C_QuestLog.IsQuestFlaggedCompleted),
+        "Probable quest item of a turned-in quest is a leftover")
+    -- Boss summons / crafting components (Black Tome, Mallet of Zul'Farrak): no quest, usable.
+    items[149] = { class = 12, name = "Dark Tome" }
+    C_Item.GetItemSpell = function(id) if id == 137 or id == 149 then return "Use", 1 end end
+    c:Invalidate()
+    check(c:Classify(149) == "keep" and not c:IsCompletedItem(149, C_QuestLog.IsQuestFlaggedCompleted),
+        "Usable quest item without any quest is kept")
+    GameTooltip:SetHyperlink("item:149")
+    check(has("Boss beschwören"), "Kept item mentions summoning, crafting or tool use")
+    items[152] = { class = 15, subClass = 0, name = "Hearthstone-like" }
+    C_Item.GetItemSpell = function(id) if id == 137 or id == 149 or id == 152 then return "Use", 1 end end
+    c:Invalidate()
+    check(c:Classify(152) == "unrelated" and ns.MarkerColor(152, false) == nil, "A usable misc item without any quest relation stays unmarked")
+    items[150] = { class = 12, name = "Odd Shard" }
+    GameTooltip:SetHyperlink("item:150")
+    check(has("Keine Quest") and has("nicht zum Löschen"), "Unknown quest item says QIP will not suggest deleting it")
+    -- The client's own quest-item flag.
+    items[151] = { class = 15, subClass = 3, name = "Festive Thing" }; prices[151] = 1
+    check(not c:IsQuestItem(151), "Holiday misc item with value is no quest item by itself")
+    c:LearnClientQuestItem(151)
+    check(c:IsQuestItem(151), "Client quest-item flag makes it a quest item")
 
     -- Learning from the quest log survives turn-in, also for quests QuestieDB lacks.
     items[140] = { class = 12 }

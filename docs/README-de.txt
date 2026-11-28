@@ -1,4 +1,4 @@
-Quest Item Purge (QIP) 1.6.2
+Quest Item Purge (QIP) 1.7.0
 Für World of Warcraft: Forever, Interface 16001
 
 INSTALLATION
@@ -44,7 +44,15 @@ Ohne aktive Quest erhalten normale Materialien keine QIP-Markierung und erschein
 nicht in der Liste übrig gebliebener Questitems – auch nach einer Questabgabe nicht.
 
 Als Questitems gelten die WoW-Itemklasse „Quest“, questgebundene Gegenstände und
-Gegenstände, die eine Quest starten. Itemklasse und Bindung werden beim Client
+Gegenstände, die eine Quest starten.
+Ab 1.7.0 zusätzlich: vom Client als Questitem gemeldete Gegenstände und
+„Verschiedenes“ ohne Händlerwert, das kein Berufsmaterial ist, nicht beim Händler
+verkauft wird und nichts lehrt – sofern ein Questbezug bekannt ist (QuestieDB,
+Questtext oder Questlog). Handelswaren, Ausrüstung, Verbrauchsgüter, Reagenzien und
+Rezepte zählen nie.
+BENUTZBAR = BEHALTEN (ab 1.7.0): Benutzbare Questitems ohne offene Quest (Boss
+beschwören, Gegenstand herstellen, Werkzeug) bekommen einen blauen Rand und werden
+nie zum Löschen vorgeschlagen. Itemklasse und Bindung werden beim Client
 abgefragt; die QuestieDB-Itemklasse dient als Rückfallquelle. Unbekannte Items oder
 Questitems ohne bekannte Zuordnung bleiben unmarkiert. Reine Questbelohnungen
 zählen nicht als benötigte Questitems.
@@ -192,7 +200,7 @@ BEFEHLE
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-412 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+421 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

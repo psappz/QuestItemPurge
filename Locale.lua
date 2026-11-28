@@ -122,6 +122,11 @@ local translations = {
         ["QIP: Quest reward with no known use"] = "QIP : récompense de quête sans utilisation connue",
         ["QIP: Matched by quest text (item name)"] = "QIP : associé via le texte de quête (nom de l'objet)",
         ["Quest reward"] = "Récompense de quête",
+        ["Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it."] = "Ces objets servent souvent aux donjons, invocations ou à la fabrication. QIP ne propose pas de le détruire.",
+        ["QIP: Keep — usable item without an open quest"] = "QIP : à garder — objet utilisable sans quête ouverte",
+        ["It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it."] = "Il peut invoquer un boss, créer un objet ou servir d'outil. QIP ne propose pas de le détruire.",
+        ["Use: "] = "Utiliser : ",
+        ["Keep (usable)"] = "À garder (utilisable)",
     },
     esES = {
         ["Check the items to review. Sellable items are kept."] = "Marca los objetos que quieras revisar. Se conservan los que se pueden vender.",
@@ -243,6 +248,11 @@ local translations = {
         ["QIP: Quest reward with no known use"] = "QIP: recompensa de misión sin uso conocido",
         ["QIP: Matched by quest text (item name)"] = "QIP: asociado por el texto de la misión (nombre del objeto)",
         ["Quest reward"] = "Recompensa de misión",
+        ["Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it."] = "Estos objetos suelen servir para mazmorras, invocaciones o fabricación. QIP no sugiere destruirlo.",
+        ["QIP: Keep — usable item without an open quest"] = "QIP: conservar: objeto usable sin misión abierta",
+        ["It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it."] = "Puede invocar a un jefe, crear un objeto o servir de herramienta. QIP no sugiere destruirlo.",
+        ["Use: "] = "Uso: ",
+        ["Keep (usable)"] = "Conservar (usable)",
     },
     itIT = {
         ["Check the items to review. Sellable items are kept."] = "Seleziona gli oggetti da esaminare. Quelli vendibili vengono conservati.",
@@ -364,6 +374,11 @@ local translations = {
         ["QIP: Quest reward with no known use"] = "QIP: ricompensa di missione senza uso noto",
         ["QIP: Matched by quest text (item name)"] = "QIP: associato tramite il testo della missione (nome dell'oggetto)",
         ["Quest reward"] = "Ricompensa di missione",
+        ["Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it."] = "Questi oggetti servono spesso per spedizioni, evocazioni o creazione. QIP non ne suggerisce la distruzione.",
+        ["QIP: Keep — usable item without an open quest"] = "QIP: da tenere — oggetto utilizzabile senza missione aperta",
+        ["It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it."] = "Può evocare un boss, creare un oggetto o servire da strumento. QIP non ne suggerisce la distruzione.",
+        ["Use: "] = "Uso: ",
+        ["Keep (usable)"] = "Da tenere (utilizzabile)",
     },
     ptBR = {
         ["Check the items to review. Sellable items are kept."] = "Marque os itens que deseja revisar. Itens vendáveis são mantidos.",
@@ -485,6 +500,11 @@ local translations = {
         ["QIP: Quest reward with no known use"] = "QIP: recompensa de missão sem uso conhecido",
         ["QIP: Matched by quest text (item name)"] = "QIP: associado pelo texto da missão (nome do item)",
         ["Quest reward"] = "Recompensa de missão",
+        ["Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it."] = "Esses itens costumam servir a masmorras, invocações ou criação. O QIP não sugere destruí-lo.",
+        ["QIP: Keep — usable item without an open quest"] = "QIP: manter — item utilizável sem missão aberta",
+        ["It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it."] = "Pode invocar um chefe, criar um item ou servir de ferramenta. O QIP não sugere destruí-lo.",
+        ["Use: "] = "Uso: ",
+        ["Keep (usable)"] = "Manter (utilizável)",
     },
 }
 local locale = GetLocale()

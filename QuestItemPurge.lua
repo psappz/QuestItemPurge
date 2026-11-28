@@ -69,9 +69,32 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
     if not classifier or not classifier.ready or type(itemID) ~= "number" then return end
     if warningTooltips[tooltip] == itemID then return end
     local status, associations = classifier:Classify(itemID)
+    local function QuestLabel(questID)
+        local name = provider.Quest.Get(questID, "name")
+        if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. questID end
+        return QuestLevelPrefix(questID) .. string.format("%s (%d)", name, questID)
+    end
     if status == "unknown" and classifier:IsQuestItem(itemID) then
         warningTooltips[tooltip] = itemID
         tooltip:AddLine(L("QIP: Keine Quest zu diesem Questitem bekannt", "QIP: No quest known for this quest item"), 0.6, 0.6, 0.6, true)
+        tooltip:AddLine(L("Solche Items dienen oft Dungeons, Beschwörungen oder der Herstellung. QIP schlägt es nicht zum Löschen vor.",
+            "Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it."), 0.6, 0.6, 0.6, true)
+        return
+    end
+    if status == "keep" then
+        warningTooltips[tooltip] = itemID
+        tooltip:AddLine(" ")
+        tooltip:AddLine(L("QIP: Behalten – benutzbarer Gegenstand ohne offene Quest", "QIP: Keep — usable item without an open quest"), 0.2, 0.65, 1, true)
+        tooltip:AddLine(L("Kann z. B. einen Boss beschwören, etwas herstellen oder als Werkzeug dienen. QIP schlägt es nicht zum Löschen vor.",
+            "It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it."), 0.55, 0.75, 1, true)
+        tooltip:AddLine(L("Benutzen: ", "Use: ") .. classifier:GetUse(itemID), 0.55, 0.75, 1, true)
+        local known = {}
+        for questID in pairs(associations or {}) do known[#known + 1] = questID end
+        table.sort(known)
+        for _, questID in ipairs(known) do
+            tooltip:AddLine(QuestLabel(questID) .. " — " .. (C_QuestLog.IsQuestFlaggedCompleted(questID) and L("abgegeben", "turned in") or
+                classifier:IsUnavailable(questID, itemID) and L("nicht verfügbar", "unavailable") or L("noch offen", "still open")), 0.75, 0.75, 0.75, true)
+        end
         return
     end
     if status == "unrelated" or status == "unknown" or status == "loading" then return end
@@ -79,11 +102,6 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
         warningTooltips[tooltip] = itemID
         tooltip:AddLine(string.format(L("QIP: ignoriert (/qip ignore %d zum Aufheben)", "QIP: ignored (/qip ignore %d to undo)"), itemID), 0.6, 0.6, 0.6, true)
         return
-    end
-    local function QuestLabel(questID)
-        local name = provider.Quest.Get(questID, "name")
-        if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. questID end
-        return QuestLevelPrefix(questID) .. string.format("%s (%d)", name, questID)
     end
     if status == "reward" then
         warningTooltips[tooltip] = itemID
@@ -204,6 +222,7 @@ function ns.MarkerColor(itemID, nativeActive)
     if status == "active_material" then return COLORS.green, "green" end
     if nativeActive then return nil end
     if status == "pending" then return COLORS.amber, "amber" end
+    if status == "keep" then return COLORS.blue, "blue" end
     if status ~= "orphan" then return nil end
     for questID in pairs(quests or {}) do
         if not classifier:IsRepeatableQuest(questID) then return COLORS.red, "red" end
@@ -411,9 +430,12 @@ local function NativeActive(bag, slot)
     if not C_Container.GetContainerItemQuestInfo then return false end
     local info = C_Container.GetContainerItemQuestInfo(bag, slot)
     if not info then return false end
-    if classifier and type(info.questID) == "number" and info.questID > 0 then
+    if classifier and ((type(info.questID) == "number" and info.questID > 0) or info.isQuestItem == true) then
         local item = C_Container.GetContainerItemInfo(bag, slot)
-        if item and item.itemID then classifier:LearnClientStarter(item.itemID, info.questID) end
+        if item and item.itemID then
+            if info.isQuestItem == true then classifier:LearnClientQuestItem(item.itemID) end
+            if type(info.questID) == "number" and info.questID > 0 then classifier:LearnClientStarter(item.itemID, info.questID) end
+        end
     end
     -- For starter items isActive=false means "not accepted"; the quest marker alone
     -- is not proof that this item belongs to the current log.
@@ -766,16 +788,28 @@ local function Initialize()
     local settings = QIPDB
     settings.width = math.max(1, math.min(6, tonumber(settings.width) or 2))
     if settings.enabled == nil then settings.enabled = true end
+    -- classID, bindType, subclassID, sellPrice, isCraftingReagent (nil while unknown).
     ns.GetItemCategory = function(itemID)
-        local classID = C_Item and C_Item.GetItemInfoInstant and select(6, C_Item.GetItemInfoInstant(itemID))
-        local bindType = C_Item and C_Item.GetItemInfo and select(14, C_Item.GetItemInfo(itemID))
-        return classID or nil, bindType or nil
+        local classID, subclassID
+        if C_Item and C_Item.GetItemInfoInstant then
+            classID, subclassID = select(6, C_Item.GetItemInfoInstant(itemID)), select(7, C_Item.GetItemInfoInstant(itemID))
+        end
+        local sellPrice, bindType, craftingReagent
+        if C_Item and C_Item.GetItemInfo then
+            local info = { C_Item.GetItemInfo(itemID) }
+            if info[1] ~= nil then sellPrice, bindType, craftingReagent = info[11], info[14], info[17] end
+        end
+        if issecretvalue and (issecretvalue(classID) or issecretvalue(sellPrice)) then return nil end
+        return classID or nil, bindType or nil, subclassID or nil, sellPrice, craftingReagent
     end
     classifier = ns.NewClassifier(provider, C_QuestLog.IsOnQuest, ns.GetItemCategory, C_QuestLog.IsQuestFlaggedCompleted)
     ns.classifier, ns.provider = classifier, provider
     settings.ignore = type(settings.ignore) == "table" and settings.ignore or {}
     settings.learned = type(settings.learned) == "table" and settings.learned or {}
     classifier:SetIgnored(settings.ignore)
+    classifier:SetItemUse(function(itemID)
+        return C_Item and C_Item.GetItemSpell and (C_Item.GetItemSpell(itemID)) or nil
+    end)
     classifier:SetLearned(settings.learned)
     UpdateCharacter()
     RebuildObjectives()
@@ -830,6 +864,7 @@ StatusLabel = function(status)
         unknown = L("Keine verlässliche Zuordnung", "No reliable association"), unrelated = L("Kein Questbezug", "No quest association"),
         pending = L("Quest steht noch aus", "Quest still ahead"), ignored = L("Ignoriert", "Ignored"),
         reward = L("Questbelohnung", "Quest reward"),
+        keep = L("Behalten (benutzbar)", "Keep (usable)"),
     }
     return labels[status] or tostring(status)
 end

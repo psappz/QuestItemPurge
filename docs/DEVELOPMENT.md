@@ -14,6 +14,8 @@ Diese Entscheidungen sind festgelegt und dürfen nicht beiläufig geändert werd
 - Ignorierliste `QIPDB.ignore[itemID]` (accountweit): weder Markierung noch Liste.
 - Gelernt `QIPDB.learned[itemID][questID]` (accountweit) aus Questlog-Zielen + Taschen; nach Abgabe Rest. Quest nicht in QuestieDB → Hinweis, nicht in „Alle wählen“.
 - Ab 1.6.2: Questitem ohne Verknüpfung → Name (≥5 Zeichen) im `objectivesText` einer Quest = Zuordnung (`GetSource`="text", Hinweis). Sonst `questRewards` → Status `reward` (graues ?, nie rot; Liste nach Abgabe mit Hinweis).
+- Ab 1.7.0: `IsQuestItem` → "strong" (Klasse 12, Bindung 4, Starter, Client-`isQuestItem`) oder "probable" (Klasse 15 Unterklasse 0/4, Verkaufspreis 0, kein Berufsmaterial, keine Händler, kein `teachesSpell`). "probable" ohne Questbezug bleibt `unrelated` (Ruhestein!).
+- Ab 1.7.0: benutzbar (`GetItemSpell`) + Status orphan/reward/unknown → `keep` (blau, nie Liste).
 - Graues „?“ für Questitems ohne jede Zuordnung; `QIPDB.tooltip=false` schaltet Tooltip-Zeilen ab.
 - Liste (normale Questitems): `orphan` UND mindestens EINE zugehörige Quest abgegeben. Nicht auf „alle abgegeben“ umstellen.
 - Queststarter (strenger): alle gestarteten bekannten Quests existieren, sind abgegeben und nicht wiederholbar; keine andere zugehörige Quest aktiv. Nicht auf normale Questitems übertragen.

@@ -117,5 +117,10 @@
   "Matched by quest text only": "Nur über Questtext erkannt",
   "QIP: Quest reward with no known use": "QIP: Questbelohnung ohne bekannte Verwendung",
   "QIP: Matched by quest text (item name)": "QIP: Zuordnung über den Questtext (Itemname)",
-  "Quest reward": "Questbelohnung"
+  "Quest reward": "Questbelohnung",
+  "Such items often serve dungeons, summonings or crafting. QIP does not suggest deleting it.": "Solche Items dienen oft Dungeons, Beschwörungen oder der Herstellung. QIP schlägt es nicht zum Löschen vor.",
+  "QIP: Keep — usable item without an open quest": "QIP: Behalten – benutzbarer Gegenstand ohne offene Quest",
+  "It may summon a boss, create an item or serve as a tool. QIP does not suggest deleting it.": "Kann z. B. einen Boss beschwören, etwas herstellen oder als Werkzeug dienen. QIP schlägt es nicht zum Löschen vor.",
+  "Use: ": "Benutzen: ",
+  "Keep (usable)": "Behalten (benutzbar)"
 }

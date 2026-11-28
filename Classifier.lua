@@ -15,8 +15,9 @@ end
 -- isCompleted is optional: without it the classifier keeps the 1.5 rules (no
 -- "pending" state, no availability checks that depend on quest history).
 function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
-    local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, texts = {}, processed = 0 }
-    local character, clientNeeds, ignored, learned
+    local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, clientQuestItems = {},
+        texts = {}, processed = 0 }
+    local character, clientNeeds, ignored, learned, itemUse
     local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy", "objectivesText" }
     local ids, cursor
 
@@ -42,6 +43,38 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
             factionMask = type(factionMask) == "number" and factionMask > 0 and factionMask or nil,
         }
         self:Invalidate()
+    end
+
+    -- fn(itemID) -> use spell name (or nil): a usable quest item without an open
+    -- quest is kept (summons, crafting, tools), never offered for deletion.
+    function self:SetItemUse(fn) itemUse = fn; self:Invalidate() end
+
+    -- The client flags bag items as quest items (container quest info).
+    function self:LearnClientQuestItem(itemID)
+        if type(itemID) ~= "number" or self.clientQuestItems[itemID] then return end
+        self.clientQuestItems[itemID] = true
+        self.cache[itemID] = nil
+    end
+
+    -- Not trade goods, equipment, consumable, reagent or recipe: "Miscellaneous"
+    -- junk/other without vendor value, not a crafting reagent, not sold by vendors
+    -- and teaching no spell is very likely a quest item.
+    function self:IsProbableQuestItem(itemID)
+        if not getItemCategory then return false end
+        local classID, _, subclassID, sellPrice, craftingReagent = getItemCategory(itemID)
+        if classID == nil then classID = db.Item.Get(itemID, "class") end
+        if subclassID == nil then subclassID = db.Item.Get(itemID, "subClass") end
+        if classID ~= 15 or (subclassID ~= 0 and subclassID ~= 4) then return false end
+        if sellPrice ~= 0 or craftingReagent == true then return false end
+        local vendors = db.Item.Get(itemID, "vendors")
+        if type(vendors) == "table" and next(vendors) then return false end
+        local teaches = db.Item.Get(itemID, "teachesSpell")
+        return not (type(teaches) == "number" and teaches > 0)
+    end
+
+    function self:GetUse(itemID)
+        local use = itemUse and itemUse(itemID)
+        return type(use) == "string" and use ~= "" and use or nil
     end
 
     -- Account-wide itemID -> {questID = true} learned from the quest log.
@@ -83,7 +116,10 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         local classID, bindType
         if getItemCategory then classID, bindType = getItemCategory(itemID) end
         if classID == nil then classID = db.Item.Get(itemID, "class") end
-        return classID == 12 or bindType == 4 or next(self:GetStartedQuests(itemID)) ~= nil
+        if classID == 12 or bindType == 4 or next(self:GetStartedQuests(itemID)) ~= nil or
+            self.clientQuestItems[itemID] == true then return true, "strong" end
+        if self:IsProbableQuestItem(itemID) then return true, "probable" end
+        return false
     end
 
     function self:Begin()
@@ -217,7 +253,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         end
 
         local status = "unrelated"
-        local questItem = self:IsQuestItem(itemID)
+        local questItem, strength = self:IsQuestItem(itemID)
         local source
         if not next(quests) and questItem then
             local byText = self:TextQuests(itemID)
@@ -254,6 +290,10 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
                 end
                 if anyAhead and not anyCompleted then status = "pending" end
             end
+        elseif strength == "probable" then
+            -- A guess by item type alone never marks anything (Hearthstone & co.):
+            -- only a quest relation turns a probable quest item into one.
+            status = "unrelated"
         elseif questItem and type(db.Item.Get(itemID, "questRewards")) == "table" and
             next(db.Item.Get(itemID, "questRewards")) then
             -- Only known as a quest reward: the use is unknown (could be a key), so
@@ -265,6 +305,10 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         elseif not db.Item.Exists(itemID) or questItem then
             -- Missing associations cannot prove that a quest item is obsolete.
             status = "unknown"
+        end
+        if questItem and (status == "orphan" or status == "reward" or status == "unknown") and self:GetUse(itemID) then
+            -- Usable and no open quest: e.g. summons a boss, creates an item or is a tool.
+            status = "keep"
         end
         self.cache[itemID] = { status = status, quests = quests, source = source }
         return status, quests
@@ -316,7 +360,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
 
     function self:GetSharedQuestWarning(itemID, isCompleted)
         local status, quests = self:Classify(itemID)
-        if status ~= "orphan" and status ~= "pending" and status ~= "active" and status ~= "active_material" then return nil end
+        if status ~= "orphan" and status ~= "pending" and status ~= "keep" and status ~= "active" and status ~= "active_material" then return nil end
         local total, pending, kind = 0, {}, nil
         for questID in pairs(quests or {}) do
             total = total + 1
