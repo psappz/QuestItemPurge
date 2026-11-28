@@ -33,7 +33,7 @@
 32	Valeur de la pile : 	Valor de la pila: 	Valore della pila: 	Valor da pilha: 
 33	QIP : Valeur de vente inconnue. Destruction bloquée.	QIP: Valor de venta desconocido. La destrucción sigue bloqueada.	QIP: Valore di vendita sconosciuto. Distruzione bloccata.	QIP: Valor de venda desconhecido. A destruição permanece bloqueada.
 34	 · contenu de banque enregistré	 · contenido del banco guardado	 · contenuto della banca salvato	 · conteúdo do banco salvo
-35	\n+ %d autres	\n+ %d más	\n+ %d altre	\n+ %d outras
+35	 (+%d autres)	 (+%d más)	 (+%d altre)	 (+%d outras)
 36	Vendre à un marchand	Vender a un vendedor	Vendi a un mercante	Vender a um comerciante
 37	 par pile	 por pila	 per pila	 por pilha
 38	Vérification du prix	Consultando valor de venta	Verifica valore di vendita	Verificando valor de venda
@@ -48,71 +48,67 @@
 47	Banque ouverte · contenu actuel	Banco abierto · contenido actual	Banca aperta · contenuto attuale	Banco aberto · conteúdo atual
 48	Banque : dernière visite enregistrée · ouvrir pour détruire	Banco: última visita guardada · ábrelo para destruir	Banca: ultima visita salvata · apri per distruggere	Banco: última visita salva · abra para destruir
 49	Ouvrez votre banque une fois pour enregistrer son contenu.	Visita tu banco una vez para guardar su contenido.	Visita la banca una volta per registrarne il contenuto.	Visite seu banco uma vez para registrar o conteúdo.
-50	Examiner les objets de quête restants · Garder les vendables · Confirmer chaque pile	Revisar objetos de misión sobrantes · Conservar los vendibles · Confirmar cada pila	Esamina gli oggetti di missione rimasti · Conserva quelli vendibili · Conferma ogni pila	Revise os itens de missão restantes · Mantenha os vendáveis · Confirme cada pilha
-51	PILES D’OBJETS DE QUÊTE	PILAS DE OBJETOS DE MISIÓN	PILE DI OGGETTI DI MISSIONE	PILHAS DE ITENS DE MISSÃO
-52	SÉLECTION	SELECCIONADAS	SELEZIONATE	SELECIONADAS
-53	VENDABLE À UN MARCHAND	VENDIBLE A UN VENDEDOR	VENDIBILE A UN MERCANTE	VENDÁVEL A UM COMERCIANTE
-54	Tout sélectionner	Seleccionar todo	Seleziona tutto	Selecionar tudo
-55	Tout désélectionner	Quitar selección	Deseleziona tutto	Limpar seleção
-56	Actualiser	Actualizar	Aggiorna	Atualizar
-57	OBJET ET EMPLACEMENT	OBJETO Y UBICACIÓN	OGGETTO E POSIZIONE	ITEM E LOCALIZAÇÃO
-58	QUÊTE RENDUE	MISIÓN ENTREGADA	MISSIONE CONSEGNATA	MISSÃO ENTREGUE
-59	RECOMMANDATION	RECOMENDACIÓN	CONSIGLIO	RECOMENDAÇÃO
-60	Détruire la sélection	Destruir selección	Distruggi selezione	Destruir seleção
-61	Clic gauche : objets de quêtes rendues	Clic izquierdo: objetos de misiones entregadas	Clic sinistro: oggetti di missioni consegnate	Clique esquerdo: itens de missões entregues
-62	Clic droit : activer/désactiver les marques	Clic derecho: activar/desactivar marcas	Clic destro: attiva/disattiva indicatori	Clique direito: ativar/desativar marcações
-63	Glisser : déplacer l’icône	Arrastrar: mover icono	Trascina: sposta icona	Arraste: mover ícone
-64	Marques activées.	Marcas activadas.	Indicatori attivati.	Marcações ativadas.
-65	Marques désactivées.	Marcas desactivadas.	Indicatori disattivati.	Marcações desativadas.
-66	QIP : Matériau pour une quête active	QIP: Material para una misión activa	QIP: Materiale per una missione attiva	QIP: Material para uma missão ativa
-67	Quest Item Purge (QIP) : Quête rendue — objet de quête restant	Quest Item Purge (QIP): Misión entregada — objeto de misión sobrante	Quest Item Purge (QIP): Missione consegnata — oggetto di missione rimasto	Quest Item Purge (QIP): Missão entregue — item de missão restante
-68	Aucune quête active. Toutes les quêtes associées connues ont été rendues.	Ninguna misión activa. Se han entregado todas las misiones asociadas conocidas.	Nessuna missione attiva. Tutte le missioni associate note sono state consegnate.	Nenhuma missão ativa. Todas as missões associadas conhecidas foram entregues.
-69	Aucune quête active. Autres usages de quête ci-dessous.	Ninguna misión activa. Otros usos en misiones a continuación.	Nessuna missione attiva. Altri usi nelle missioni indicati sotto.	Nenhuma missão ativa. Veja outros usos em missões abaixo.
-70	quête rendue	entregada	consegnata	entregue
-71	Une quête rendue est répétable ; cet objet peut servir à nouveau plus tard.	Una misión entregada es repetible; este objeto puede volver a ser necesario.	Una missione consegnata è ripetibile; questo oggetto potrebbe servire di nuovo.	Uma missão entregue é repetível; este item pode ser necessário novamente.
-72	Quest Item Purge (QIP) : D’autres quêtes nécessitent cet objet	Quest Item Purge (QIP): Otras misiones necesitan este objeto	Quest Item Purge (QIP): Altre missioni richiedono questo oggetto	Quest Item Purge (QIP): Outras missões precisam deste item
-73	active	activa	attiva	ativa
-74	non rendue	sin entregar	non consegnata	não entregue
-75	, répétable	, repetible	, ripetibile	, repetível
-76	QuestieDB est absent ou trop ancien.	Falta QuestieDB o su versión es demasiado antigua.	QuestieDB mancante o troppo vecchio.	QuestieDB ausente ou desatualizado.
-77	Client non pris en charge (Forever 16001 requis).	Cliente no compatible (se requiere Forever 16001).	Client non supportato (richiede Forever 16001).	Cliente não compatível (requer Forever 16001).
-78	Reconstruction des associations QuestieDB.	Reconstruyendo asociaciones de QuestieDB.	Ricostruzione delle associazioni QuestieDB.	Reconstruindo associações do QuestieDB.
-79	Aucune quête active	Ninguna misión activa	Nessuna missione attiva	Nenhuma missão ativa
-80	Quête active	Misión activa	Missione attiva	Missão ativa
-81	Matériau pour une quête active	Material para una misión activa	Materiale per una missione attiva	Material para uma missão ativa
-82	Chargement des données	Cargando datos	Caricamento dati	Carregando dados
-83	Aucune association fiable	Sin asociación fiable	Nessuna associazione affidabile	Sem associação confiável
-84	Aucune association de quête	Sin asociación de misión	Nessuna associazione a missioni	Sem associação de missão
-85	 (active)	 (activa)	 (attiva)	 (ativa)
-86	activé	activado	attivo	ativado
-87	désactivé	desactivado	disattivo	desativado
-88	%s ; QuestieDB : %s (%d quêtes)	%s; QuestieDB: %s (%d misiones)	%s; QuestieDB: %s (%d missioni)	%s; QuestieDB: %s (%d missões)
-89	Boutons d'objet : %d (Blizzard %d, Baganator %d, autres addons de sacs %d)	Botones de objeto: %d (Blizzard %d, Baganator %d, otros addons de bolsas %d)	Pulsanti oggetto: %d (Blizzard %d, Baganator %d, altri addon delle borse %d)	Botões de item: %d (Blizzard %d, Baganator %d, outros addons de bolsas %d)
-90	Aucun bouton d'objet sous le curseur.	No hay ningún botón de objeto bajo el cursor.	Nessun pulsante oggetto sotto il cursore.	Nenhum botão de item sob o cursor.
-91	Bouton : source %s, sac %s, emplacement %s, objet %s, vérifié : %s	Botón: origen %s, bolsa %s, casilla %s, objeto %s, verificado: %s	Pulsante: origine %s, borsa %s, slot %s, oggetto %s, verificato: %s	Botão: origem %s, bolsa %s, espaço %s, item %s, verificado: %s
-92	oui	sí	sì	sim
-93	non	no	no	não
-94	indisponible	no disponible	non disponibile	indisponível
-95	Clé — peut encore servir	Llave: puede seguir siendo necesaria	Chiave — potrebbe servire ancora	Chave — pode ainda ser necessária
-96	Utilisable — peut encore servir	Usable: puede seguir siendo útil	Utilizzabile — potrebbe servire ancora	Utilizável — pode ainda ser útil
-97	\n\nAttention : %s	\n\nAtención: %s	\n\nAttenzione: %s	\n\nAtenção: %s
-98	\n\nQuêtes indisponibles pour ce personnage :\n	\n\nMisiones no disponibles para este personaje:\n	\n\nMissioni non disponibili per questo personaggio:\n	\n\nMissões indisponíveis para este personagem:\n
-99	Ignorer	Ignorar	Ignora	Ignorar
-100	Hors de « Tout sélectionner »	Fuera de «Seleccionar todo»	Escluso da «Seleziona tutto»	Fora de “Selecionar tudo”
-101	QIP : ignoré (/qip ignore %d pour annuler)	QIP: ignorado (/qip ignore %d para deshacer)	QIP: ignorato (/qip ignore %d per annullare)	QIP: ignorado (/qip ignore %d para desfazer)
-102	QIP : quête encore à faire	QIP: misión aún pendiente	QIP: missione ancora da fare	QIP: missão ainda por fazer
-103	Pas encore faite et disponible pour ce personnage. Pas un reste.	Aún no hecha y disponible para este personaje. No es un resto.	Non ancora svolta e disponibile per questo personaggio. Non è un avanzo.	Ainda não feita e disponível para este personagem. Não é uma sobra.
-104	encore ouverte	aún abierta	ancora aperta	ainda aberta
-105	QIP : quêtes associées indisponibles pour ce personnage — objet de quête restant	QIP: las misiones asociadas no están disponibles para este personaje: objeto de misión sobrante	QIP: missioni associate non disponibili per questo personaggio — oggetto di missione avanzato	QIP: missões associadas indisponíveis para este personagem — item de missão sobrando
-106	Quête encore à faire	Misión aún pendiente	Missione ancora da fare	Missão ainda por fazer
-107	Ignoré	Ignorado	Ignorato	Ignorado
-108	%s sera de nouveau marqué.	%s volverá a marcarse.	%s verrà di nuovo evidenziato.	%s será marcado novamente.
-109	%s ne sera plus marqué. Annuler : /qip ignore %d	%s ya no se marcará. Deshacer: /qip ignore %d	%s non verrà più evidenziato. Annulla: /qip ignore %d	%s não será mais marcado. Desfazer: /qip ignore %d
-110	Audit : %d objets liés à des quêtes dans les sacs et la banque	Auditoría: %d objetos relacionados con misiones en bolsas y banco	Verifica: %d oggetti legati a missioni nelle borse e in banca	Auditoria: %d itens ligados a missões nas bolsas e no banco
-111	Légende : + rendue, ! active, ? ouverte, x indisponible	Leyenda: + entregada, ! activa, ? abierta, x no disponible	Legenda: + consegnata, ! attiva, ? aperta, x non disponibile	Legenda: + entregue, ! ativa, ? aberta, x indisponível
-112	Aucun objet ignoré.	No hay objetos ignorados.	Nessun oggetto ignorato.	Nenhum item ignorado.
-113	Objets ignorés : %s	Objetos ignorados: %s	Oggetti ignorati: %s	Itens ignorados: %s
-114	Quête inconnue — peut se répéter	Misión desconocida: puede repetirse	Missione sconosciuta — potrebbe ripetersi	Missão desconhecida — pode se repetir
-115	QIP : aucune quête connue pour cet objet de quête	QIP: no se conoce ninguna misión para este objeto de misión	QIP: nessuna missione nota per questo oggetto di missione	QIP: nenhuma missão conhecida para este item de missão
-116	Infobulles QIP activées.	Indicaciones de QIP en la descripción activadas.	Suggerimenti QIP nel tooltip attivati.	Dicas do QIP na dica de ferramenta ativadas.
-117	Infobulles QIP désactivées.	Indicaciones de QIP en la descripción desactivadas.	Suggerimenti QIP nel tooltip disattivati.	Dicas do QIP na dica de ferramenta desativadas.
+50	Tout sélectionner	Seleccionar todo	Seleziona tutto	Selecionar tudo
+51	Tout désélectionner	Quitar selección	Deseleziona tutto	Limpar seleção
+52	Actualiser	Actualizar	Aggiorna	Atualizar
+53	OBJET ET EMPLACEMENT	OBJETO Y UBICACIÓN	OGGETTO E POSIZIONE	ITEM E LOCALIZAÇÃO
+54	QUÊTE RENDUE	MISIÓN ENTREGADA	MISSIONE CONSEGNATA	MISSÃO ENTREGUE
+55	RECOMMANDATION	RECOMENDACIÓN	CONSIGLIO	RECOMENDAÇÃO
+56	Détruire la sélection	Destruir selección	Distruggi selezione	Destruir seleção
+57	Clic gauche : objets de quêtes rendues	Clic izquierdo: objetos de misiones entregadas	Clic sinistro: oggetti di missioni consegnate	Clique esquerdo: itens de missões entregues
+58	Clic droit : activer/désactiver les marques	Clic derecho: activar/desactivar marcas	Clic destro: attiva/disattiva indicatori	Clique direito: ativar/desativar marcações
+59	Glisser : déplacer l’icône	Arrastrar: mover icono	Trascina: sposta icona	Arraste: mover ícone
+60	Marques activées.	Marcas activadas.	Indicatori attivati.	Marcações ativadas.
+61	Marques désactivées.	Marcas desactivadas.	Indicatori disattivati.	Marcações desativadas.
+62	QIP : Matériau pour une quête active	QIP: Material para una misión activa	QIP: Materiale per una missione attiva	QIP: Material para uma missão ativa
+63	Quest Item Purge (QIP) : Quête rendue — objet de quête restant	Quest Item Purge (QIP): Misión entregada — objeto de misión sobrante	Quest Item Purge (QIP): Missione consegnata — oggetto di missione rimasto	Quest Item Purge (QIP): Missão entregue — item de missão restante
+64	Aucune quête active. Toutes les quêtes associées connues ont été rendues.	Ninguna misión activa. Se han entregado todas las misiones asociadas conocidas.	Nessuna missione attiva. Tutte le missioni associate note sono state consegnate.	Nenhuma missão ativa. Todas as missões associadas conhecidas foram entregues.
+65	Aucune quête active. Autres usages de quête ci-dessous.	Ninguna misión activa. Otros usos en misiones a continuación.	Nessuna missione attiva. Altri usi nelle missioni indicati sotto.	Nenhuma missão ativa. Veja outros usos em missões abaixo.
+66	quête rendue	entregada	consegnata	entregue
+67	Une quête rendue est répétable ; cet objet peut servir à nouveau plus tard.	Una misión entregada es repetible; este objeto puede volver a ser necesario.	Una missione consegnata è ripetibile; questo oggetto potrebbe servire di nuovo.	Uma missão entregue é repetível; este item pode ser necessário novamente.
+68	Quest Item Purge (QIP) : D’autres quêtes nécessitent cet objet	Quest Item Purge (QIP): Otras misiones necesitan este objeto	Quest Item Purge (QIP): Altre missioni richiedono questo oggetto	Quest Item Purge (QIP): Outras missões precisam deste item
+69	active	activa	attiva	ativa
+70	non rendue	sin entregar	non consegnata	não entregue
+71	, répétable	, repetible	, ripetibile	, repetível
+72	QuestieDB est absent ou trop ancien.	Falta QuestieDB o su versión es demasiado antigua.	QuestieDB mancante o troppo vecchio.	QuestieDB ausente ou desatualizado.
+73	Client non pris en charge (Forever 16001 requis).	Cliente no compatible (se requiere Forever 16001).	Client non supportato (richiede Forever 16001).	Cliente não compatível (requer Forever 16001).
+74	Reconstruction des associations QuestieDB.	Reconstruyendo asociaciones de QuestieDB.	Ricostruzione delle associazioni QuestieDB.	Reconstruindo associações do QuestieDB.
+75	Aucune quête active	Ninguna misión activa	Nessuna missione attiva	Nenhuma missão ativa
+76	Quête active	Misión activa	Missione attiva	Missão ativa
+77	Matériau pour une quête active	Material para una misión activa	Materiale per una missione attiva	Material para uma missão ativa
+78	Chargement des données	Cargando datos	Caricamento dati	Carregando dados
+79	Aucune association fiable	Sin asociación fiable	Nessuna associazione affidabile	Sem associação confiável
+80	Aucune association de quête	Sin asociación de misión	Nessuna associazione a missioni	Sem associação de missão
+81	 (active)	 (activa)	 (attiva)	 (ativa)
+82	activé	activado	attivo	ativado
+83	désactivé	desactivado	disattivo	desativado
+84	%s ; QuestieDB : %s (%d quêtes)	%s; QuestieDB: %s (%d misiones)	%s; QuestieDB: %s (%d missioni)	%s; QuestieDB: %s (%d missões)
+85	Boutons d'objet : %d (Blizzard %d, Baganator %d, autres addons de sacs %d)	Botones de objeto: %d (Blizzard %d, Baganator %d, otros addons de bolsas %d)	Pulsanti oggetto: %d (Blizzard %d, Baganator %d, altri addon delle borse %d)	Botões de item: %d (Blizzard %d, Baganator %d, outros addons de bolsas %d)
+86	Aucun bouton d'objet sous le curseur.	No hay ningún botón de objeto bajo el cursor.	Nessun pulsante oggetto sotto il cursore.	Nenhum botão de item sob o cursor.
+87	Bouton : source %s, sac %s, emplacement %s, objet %s, vérifié : %s	Botón: origen %s, bolsa %s, casilla %s, objeto %s, verificado: %s	Pulsante: origine %s, borsa %s, slot %s, oggetto %s, verificato: %s	Botão: origem %s, bolsa %s, espaço %s, item %s, verificado: %s
+88	oui	sí	sì	sim
+89	non	no	no	não
+90	indisponible	no disponible	non disponibile	indisponível
+91	Clé — peut encore servir	Llave: puede seguir siendo necesaria	Chiave — potrebbe servire ancora	Chave — pode ainda ser necessária
+92	Utilisable — peut encore servir	Usable: puede seguir siendo útil	Utilizzabile — potrebbe servire ancora	Utilizável — pode ainda ser útil
+93	\n\nAttention : %s	\n\nAtención: %s	\n\nAttenzione: %s	\n\nAtenção: %s
+94	\n\nQuêtes indisponibles pour ce personnage :\n	\n\nMisiones no disponibles para este personaje:\n	\n\nMissioni non disponibili per questo personaggio:\n	\n\nMissões indisponíveis para este personagem:\n
+95	Ignorer	Ignorar	Ignora	Ignorar
+96	Hors de « Tout sélectionner »	Fuera de «Seleccionar todo»	Escluso da «Seleziona tutto»	Fora de “Selecionar tudo”
+97	QIP : ignoré (/qip ignore %d pour annuler)	QIP: ignorado (/qip ignore %d para deshacer)	QIP: ignorato (/qip ignore %d per annullare)	QIP: ignorado (/qip ignore %d para desfazer)
+98	QIP : quête encore à faire	QIP: misión aún pendiente	QIP: missione ancora da fare	QIP: missão ainda por fazer
+99	Pas encore faite et disponible pour ce personnage. Pas un reste.	Aún no hecha y disponible para este personaje. No es un resto.	Non ancora svolta e disponibile per questo personaggio. Non è un avanzo.	Ainda não feita e disponível para este personagem. Não é uma sobra.
+100	encore ouverte	aún abierta	ancora aperta	ainda aberta
+101	QIP : quêtes associées indisponibles pour ce personnage — objet de quête restant	QIP: las misiones asociadas no están disponibles para este personaje: objeto de misión sobrante	QIP: missioni associate non disponibili per questo personaggio — oggetto di missione avanzato	QIP: missões associadas indisponíveis para este personagem — item de missão sobrando
+102	Quête encore à faire	Misión aún pendiente	Missione ancora da fare	Missão ainda por fazer
+103	Ignoré	Ignorado	Ignorato	Ignorado
+104	%s sera de nouveau marqué.	%s volverá a marcarse.	%s verrà di nuovo evidenziato.	%s será marcado novamente.
+105	%s ne sera plus marqué. Annuler : /qip ignore %d	%s ya no se marcará. Deshacer: /qip ignore %d	%s non verrà più evidenziato. Annulla: /qip ignore %d	%s não será mais marcado. Desfazer: /qip ignore %d
+106	Audit : %d objets liés à des quêtes dans les sacs et la banque	Auditoría: %d objetos relacionados con misiones en bolsas y banco	Verifica: %d oggetti legati a missioni nelle borse e in banca	Auditoria: %d itens ligados a missões nas bolsas e no banco
+107	Légende : + rendue, ! active, ? ouverte, x indisponible	Leyenda: + entregada, ! activa, ? abierta, x no disponible	Legenda: + consegnata, ! attiva, ? aperta, x non disponibile	Legenda: + entregue, ! ativa, ? aberta, x indisponível
+108	Aucun objet ignoré.	No hay objetos ignorados.	Nessun oggetto ignorato.	Nenhum item ignorado.
+109	Objets ignorés : %s	Objetos ignorados: %s	Oggetti ignorati: %s	Itens ignorados: %s
+110	Quête inconnue — peut se répéter	Misión desconocida: puede repetirse	Missione sconosciuta — potrebbe ripetersi	Missão desconhecida — pode se repetir
+111	QIP : aucune quête connue pour cet objet de quête	QIP: no se conoce ninguna misión para este objeto de misión	QIP: nessuna missione nota per questo oggetto di missione	QIP: nenhuma missão conhecida para este item de missão
+112	Infobulles QIP activées.	Indicaciones de QIP en la descripción activadas.	Suggerimenti QIP nel tooltip attivati.	Dicas do QIP na dica de ferramenta ativadas.
+113	Infobulles QIP désactivées.	Indicaciones de QIP en la descripción desactivadas.	Suggerimenti QIP nel tooltip disattivati.	Dicas do QIP na dica de ferramenta desativadas.

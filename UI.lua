@@ -28,16 +28,18 @@ function UI.Text(parent, size, color)
     text:SetJustifyH("LEFT")
     return text
 end
-function UI.Button(parent, label, width, action, danger)
+-- height/size are optional (compact buttons: 20 px high, 10 pt).
+function UI.Button(parent, label, width, action, danger, height, size)
     local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    button:SetSize(width, 28)
-    button.label = UI.Text(button, 11)
+    button:SetSize(width, height or 28)
+    button.label = UI.Text(button, size or 11)
     button.label:SetPoint("CENTER")
     button:SetFontString(button.label)
+    local padding = (height and height < 20) and 6 or (height and height < 24) and 16 or 24
     local setText = button.SetText
     function button:SetText(text)
         setText(self, text)
-        self:SetWidth(math.max(width, math.ceil(self.label:GetStringWidth()) + 24))
+        self:SetWidth(math.max(width, math.ceil(self.label:GetStringWidth()) + padding))
     end
     button:SetText(label)
     local function Paint()

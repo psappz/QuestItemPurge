@@ -136,11 +136,13 @@ aktualisiert die Anzeige bei deren Eingang. „Aktualisieren“ fragt fehlende D
 erneut an. Nur ein bestätigter Nullwert oder ein aktueller „kein Wert“-Hinweis
 bei fehlendem Preis erlaubt die weitere Prüfung zum Löschen.
 
-NEUE ÜBERSICHT
-Eigenständiges flaches Fenster im Stil der Manager-Addons: dunkle Flächen, feine
-Rahmen, goldene Titel und Auswahlmarkierung. Größere Itemzeilen zeigen Lagerort,
-abgegebene Quest und Handlungsempfehlung. Drei Übersichtsfelder zeigen Stapelzahl,
-Auswahl und Händlerwert. Zusätzliche Quests stehen im Item-Tooltip.
+ÜBERSICHT (KOMPAKT AB 1.6.0)
+Flaches Fenster im Stil der Manager-Addons (dunkel, feine Rahmen, Gold), 620 px
+breit. Einzeilige Einträge (24 px): Haken, Symbol, Name, Lagerort, abgegebene
+Quest, Empfehlung, × zum Ignorieren. Die Höhe passt sich an (3 bis 12 sichtbare
+Zeilen, danach Scrollen). Stapelzahl und Auswahl stehen in der Titelzeile, der
+Händlerwert erscheint nur, wenn es Verkaufbares gibt. Details (vollständiger
+Lagerort, Wert, Hinweise) zeigt der Tooltip der Zeile.
 
 BANK UND TASCHEN
 Die persönliche Bank einmal mit aktiviertem Addon öffnen, damit QIP ihren Inhalt
