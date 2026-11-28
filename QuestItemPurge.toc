@@ -21,6 +21,7 @@
 ## Category-itIT: Missioni
 ## Category-ptBR: Missões
 ## IconTexture: Interface\AddOns\QuestItemPurge\Media\QuestItemPurge
+## X-Curse-Project-ID: 1836320
 ## X-License: GPL-3.0-or-later
 ## X-Website: https://github.com/psappz/QuestItemPurge
 
