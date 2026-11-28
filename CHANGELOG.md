@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1
+
+### Changed
+- **Compact checklist:** about a quarter of the former size. One line per stack, the window grows with the list (3–12 rows), stack count and selection sit in the title bar, details are in the row tooltip.
+
 ## 1.6.0
 
 ### New
@@ -23,7 +28,6 @@
 - `/qip audit` writes every item with a quest relation in your bags and bank to the chat, with its quests and their state. Please add it to bug reports.
 
 ### Changed
-- **Compact checklist:** about a quarter of the former size. One line per stack, the window grows with the list (3–12 rows), stack count and selection sit in the title bar, details are in the row tooltip.
 - The addon list shows QIP with its own icon and a translated category.
 
 ## 1.5.0

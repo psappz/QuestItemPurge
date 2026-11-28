@@ -1,4 +1,4 @@
-Quest Item Purge (QIP) 1.6.0
+Quest Item Purge (QIP) 1.6.1
 Für World of Warcraft: Forever, Interface 16001
 
 INSTALLATION
