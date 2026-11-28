@@ -29,6 +29,10 @@ keine zugehörige Quest ist für diesen Charakter erreichbar (ab 1.6.0).
 Bernstein (dünn, ab 1.6.0): Die Quest steht noch aus – weder abgegeben noch
 angenommen, aber für diesen Charakter erreichbar. Kein Rest, nicht in der Liste.
 Blau (ab 1.6.0): Übrig, aber nur für wiederholbare Quests oder jährliche Events.
+Graues ? (ab 1.6.0): Questitem ohne bekannte Quest.
+Andere Fraktion zählt als nicht erreichbar; andere Rasse/Klasse der eigenen Fraktion
+nur bei gebundenen Items (sonst könnte ein Twink sie nutzen).
+QIP merkt sich Questlog-Ziele (accountweit) und erkennt so Reste auch nach der Abgabe.
 Erfüllte, aber noch nicht abgegebene Quests zählen weiterhin als aktiv.
 Ein roter Rand bedeutet nicht automatisch, dass das Item nie wieder benötigt wird.
 
@@ -179,10 +183,11 @@ BEFEHLE
 /qip ignore 12345   Item nie mehr markieren/listen (erneut: aufheben)
 /qip ignore         Ignorierte Items anzeigen
 /qip audit          Alle Items mit Questbezug samt Queststatus in den Chat
+/qip tooltip        QIP-Zeilen in Tooltips aus-/einschalten
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-389 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 32 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+402 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

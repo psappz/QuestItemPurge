@@ -112,5 +112,9 @@
   "Audit: %d items with quest relations in bags and bank": "Audit: %d Items mit Questbezug in Taschen und Bank",
   "Legend: + turned in, ! active, ? open, x unavailable": "Legende: + abgegeben, ! aktiv, ? offen, x nicht verfügbar",
   "No ignored items.": "Keine ignorierten Items.",
-  "Ignored items: %s": "Ignorierte Items: %s"
+  "Ignored items: %s": "Ignorierte Items: %s",
+  "Unknown quest — may repeat": "Quest unbekannt – evtl. wiederholbar",
+  "QIP: No quest known for this quest item": "QIP: Keine Quest zu diesem Questitem bekannt",
+  "Tooltip hints enabled.": "Tooltip-Hinweise aktiviert.",
+  "Tooltip hints disabled.": "Tooltip-Hinweise deaktiviert."
 }

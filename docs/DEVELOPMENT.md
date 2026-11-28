@@ -6,12 +6,14 @@ Diese Entscheidungen sind festgelegt und dürfen nicht beiläufig geändert werd
 - Echtes Questitem: Itemklasse 12 oder Bindung 4 (Client), oder bekannte Startquest; QuestieDB-Klasse als Rückfall. Questbelohnung allein zählt nicht.
 - Aktiv = `C_QuestLog.IsOnQuest`; abgegeben = `C_QuestLog.IsQuestFlaggedCompleted`.
 - Status: `loading`, `unknown`, `unrelated`, `active`, `active_material` (grün), `orphan` (rot/blau), `pending` (bernstein, ab 1.6.0), `ignored` (ab 1.6.0).
-- Ab 1.6.0 (nur wenn der Klassifikator `isCompleted` bekommt): `pending` = kein aktive Quest, keine abgegeben, mind. eine für den Charakter erreichbar. Nicht erreichbar (`IsUnavailable`, dauerhaft): Rassen-/Klassenmaske, `requiredMaxLevel`, `exclusiveTo` abgegeben/aktiv, `nextQuestInChain`/`breadcrumbForQuestId` abgegeben/aktiv, `availableUntilCompleted` abgegeben. Fehlende Vorquests sind KEINE Unerreichbarkeit.
+- Ab 1.6.0 (nur wenn der Klassifikator `isCompleted` bekommt): `pending` = kein aktive Quest, keine abgegeben, mind. eine für den Charakter erreichbar. Nicht erreichbar (`IsUnavailable`, dauerhaft): andere Fraktion (Rassenmaske ohne Rasse der eigenen Fraktion); andere Rasse der eigenen Fraktion bzw. andere Klasse NUR bei gebundenem Item (Bindung 1/4), sonst könnte ein Twink es nutzen; `requiredMaxLevel`, `exclusiveTo` abgegeben/aktiv, `nextQuestInChain`/`breadcrumbForQuestId` abgegeben/aktiv, `availableUntilCompleted` abgegeben. Fehlende Vorquests sind KEINE Unerreichbarkeit.
 - Liste ab 1.6.0: zusätzlich zugelassen, wenn ALLE zugehörigen Quests unerreichbar sind; Starter: jede gestartete Quest abgegeben+einmalig ODER unerreichbar.
 - Wiederholbar umfasst ab 1.6.0 auch Feiertags-/Dunkelmond-Sortierungen (`zoneOrSort`). Rest nur mit wiederholbaren Quests → blauer Rand.
 - Zweite Quelle Client: Itemziele des Questlogs (Name aus „Name: x/y“) schützen als aktiv; `GetContainerItemQuestInfo.questID` wird als Startquest gelernt.
 - Schlüssel (Klasse 13/Schlüsselbund) und Items mit Benutzen-Effekt: in der Liste mit Hinweis, nie in „Alle wählen“.
 - Ignorierliste `QIPDB.ignore[itemID]` (accountweit): weder Markierung noch Liste.
+- Gelernt `QIPDB.learned[itemID][questID]` (accountweit) aus Questlog-Zielen + Taschen; nach Abgabe Rest. Quest nicht in QuestieDB → Hinweis, nicht in „Alle wählen“.
+- Graues „?“ für Questitems ohne jede Zuordnung; `QIPDB.tooltip=false` schaltet Tooltip-Zeilen ab.
 - Liste (normale Questitems): `orphan` UND mindestens EINE zugehörige Quest abgegeben. Nicht auf „alle abgegeben“ umstellen.
 - Queststarter (strenger): alle gestarteten bekannten Quests existieren, sind abgegeben und nicht wiederholbar; keine andere zugehörige Quest aktiv. Nicht auf normale Questitems übertragen.
 - Warndreieck: ≥ 2 verschiedene Zuordnungen, mind. eine offen. Gelb vor Blau (nur wiederholbar). Wiederholbarkeit: `specialFlags` Bit 1, `questFlags` 4096/32768/65536.
@@ -35,7 +37,7 @@ Diese Entscheidungen sind festgelegt und dürfen nicht beiläufig geändert werd
 - `Locale.lua` wird generiert. Katalog (`locale_catalog.json`, Reihenfolge = TSV-Index) und TSV gemeinsam pflegen; neue Schlüssel ans Ende.
 
 ## Persistenz
-- `QIPDB` (enabled, width, minimapAngle, ignore), `QIPCharacterDB` (bank, bankScanned). Nie pauschal zurücksetzen.
+- `QIPDB` (enabled, width, minimapAngle, ignore, learned, tooltip), `QIPCharacterDB` (bank, bankScanned). Nie pauschal zurücksetzen.
 
 ## Datenreport
 - `tools/tests/report_questiedb.py` zeigt für Beispielcharaktere, wie viele Questitems „steht noch aus“, „nur unerreichbar“, „nur wiederholbar“ sind.

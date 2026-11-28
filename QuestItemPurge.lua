@@ -54,11 +54,26 @@ function ns.UpdateQuestWarning(warning, itemID)
     warning:Show()
 end
 
+-- "[23] Name (1234)" with the level coloured like the quest log.
+local function QuestLevelPrefix(questID)
+    local level = provider and provider.Quest.Get(questID, "questLevel")
+    if type(level) ~= "number" or level <= 0 then return "" end
+    local color = GetQuestDifficultyColor and GetQuestDifficultyColor(level)
+    if type(color) ~= "table" or not color.r then return "[" .. level .. "] " end
+    return string.format("|cff%02x%02x%02x[%d]|r ", color.r * 255, color.g * 255, color.b * 255, level)
+end
+
 function ns.AddQuestWarningTooltip(tooltip, itemID)
     if issecretvalue and issecretvalue(itemID) then return end
+    if QIPDB and QIPDB.tooltip == false then return end
     if not classifier or not classifier.ready or type(itemID) ~= "number" then return end
     if warningTooltips[tooltip] == itemID then return end
     local status, associations = classifier:Classify(itemID)
+    if status == "unknown" and classifier:IsQuestItem(itemID) then
+        warningTooltips[tooltip] = itemID
+        tooltip:AddLine(L("QIP: Keine Quest zu diesem Questitem bekannt", "QIP: No quest known for this quest item"), 0.6, 0.6, 0.6, true)
+        return
+    end
     if status == "unrelated" or status == "unknown" or status == "loading" then return end
     if status == "ignored" then
         warningTooltips[tooltip] = itemID
@@ -68,7 +83,7 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
     local function QuestLabel(questID)
         local name = provider.Quest.Get(questID, "name")
         if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. questID end
-        return string.format("%s (%d)", name, questID)
+        return QuestLevelPrefix(questID) .. string.format("%s (%d)", name, questID)
     end
     if status == "pending" then
         warningTooltips[tooltip] = itemID
@@ -77,7 +92,7 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
         tooltip:AddLine(L("Noch nicht erledigt, für diesen Charakter verfügbar. Kein Rest.", "Not done yet and available to this character. Not a leftover."), 1, 0.8, 0.5, true)
         local ahead = {}
         for questID in pairs(associations or {}) do
-            if not classifier:IsUnavailable(questID) then ahead[#ahead + 1] = questID end
+            if not classifier:IsUnavailable(questID, itemID) then ahead[#ahead + 1] = questID end
         end
         table.sort(ahead)
         for _, questID in ipairs(ahead) do
@@ -103,7 +118,7 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
         total = total + 1
         if status == "orphan" and C_QuestLog.IsQuestFlaggedCompleted(questID) then
             completed[#completed + 1] = questID
-        elseif status == "orphan" and classifier:IsUnavailable(questID) then
+        elseif status == "orphan" and classifier:IsUnavailable(questID, itemID) then
             unavailable[#unavailable + 1] = questID
         end
     end
@@ -154,7 +169,7 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
         if quest.repeatable then state = state .. (L(", wiederholbar", ", repeatable")) end
         local name = provider.Quest.Get(quest.id, "name")
         if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. quest.id end
-        tooltip:AddLine(string.format("%s (%d) — %s", name, quest.id, state),
+        tooltip:AddLine(QuestLevelPrefix(quest.id) .. string.format("%s (%d) — %s", name, quest.id, state),
             quest.repeatable and 0.2 or 1, quest.repeatable and 0.65 or 0.85, quest.repeatable and 1 or 0.15, true)
     end
 end
@@ -425,9 +440,13 @@ local function UpdateButton(button)
     if not Enabled() or not classifier or not classifier.ready or not button:IsVisible() then
         border:Hide()
         record.warning:Hide()
+        record.unknown:Hide()
         return
     end
     local itemID, nativeActive = ReadButton(button, record)
+    -- Grey "?": a quest item QIP could not connect to any quest.
+    record.unknown:SetShown(itemID ~= nil and not nativeActive and classifier:Classify(itemID) == "unknown" and
+        classifier:IsQuestItem(itemID))
     ns.UpdateQuestWarning(record.warning, itemID)
     local faded = IsFaded(button)
     record.warning:SetAlpha(faded and 0.25 or 1)
@@ -465,6 +484,23 @@ end
 local function HideMarkers(record)
     record.border:Hide()
     record.warning:Hide()
+    record.unknown:Hide()
+end
+
+local function NewUnknownMark(button, anchor)
+    local mark = CreateFrame("Frame", nil, button)
+    mark.qipQuestWarning = true
+    mark:EnableMouse(false)
+    mark:SetSize(14, 14)
+    mark:SetPoint("TOPLEFT", anchor or button, "TOPLEFT", 2, -1)
+    mark:SetFrameLevel(button:GetFrameLevel() + 6)
+    mark.text = mark:CreateFontString(nil, "OVERLAY")
+    mark.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "OUTLINE")
+    mark.text:SetPoint("TOPLEFT")
+    mark.text:SetText("?")
+    mark.text:SetTextColor(0.75, 0.75, 0.75)
+    mark:Hide()
+    return mark
 end
 
 local function HookBaganatorButton(button)
@@ -494,7 +530,8 @@ local function Attach(button, kind)
     if InCombatLockdown() then pendingButtons[button] = kind; return end
     pendingButtons[button] = nil
     local anchor = kind == "generic" and IconOf(button) or nil
-    buttons[button] = { kind = kind, border = NewBorder(button, anchor), warning = ns.CreateQuestWarning(button, anchor) }
+    buttons[button] = { kind = kind, border = NewBorder(button, anchor), warning = ns.CreateQuestWarning(button, anchor),
+        unknown = NewUnknownMark(button, anchor) }
     button:HookScript("OnShow", function() QueueRefresh() end)
     button:HookScript("OnHide", function() HideMarkers(buttons[button]) end)
     if kind == "generic" then
@@ -663,11 +700,35 @@ local function ClientNeeds(itemID)
     return type(name) == "string" and objectiveNames[name] or nil
 end
 
+-- Race bits per faction (QuestieDB requiredRaces): Horde = Orc, Undead, Tauren,
+-- Troll; Alliance = Human, Dwarf, Night Elf, Gnome.
+local FACTION_RACES = { Horde = 2 + 16 + 32 + 128, Alliance = 1 + 4 + 8 + 64 }
+
 local function UpdateCharacter()
     if not classifier then return end
     local raceID = UnitRace and select(3, UnitRace("player"))
     local classID = UnitClass and select(3, UnitClass("player"))
-    classifier:SetCharacter(raceID, classID, UnitLevel and UnitLevel("player"))
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    classifier:SetCharacter(raceID, classID, UnitLevel and UnitLevel("player"), FACTION_RACES[faction])
+end
+
+-- While a quest is in the log, remember which bag item its objectives name, so
+-- the item is still recognised after turn-in (also for quests QuestieDB lacks).
+local function LearnFromBags()
+    if not next(objectiveNames) or not QIPDB then return end
+    local changed = false
+    for bag = 0, (NUM_TOTAL_BAG_FRAMES or NUM_BAG_SLOTS or 4) do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            local questID = info and ClientNeeds(info.itemID)
+            if questID then
+                local known = QIPDB.learned[info.itemID]
+                if not known then known = {}; QIPDB.learned[info.itemID] = known end
+                if not known[questID] then known[questID] = true; changed = true end
+            end
+        end
+    end
+    if changed then classifier:Invalidate() end
 end
 
 local function Initialize()
@@ -695,7 +756,9 @@ local function Initialize()
     classifier = ns.NewClassifier(provider, C_QuestLog.IsOnQuest, ns.GetItemCategory, C_QuestLog.IsQuestFlaggedCompleted)
     ns.classifier, ns.provider = classifier, provider
     settings.ignore = type(settings.ignore) == "table" and settings.ignore or {}
+    settings.learned = type(settings.learned) == "table" and settings.learned or {}
     classifier:SetIgnored(settings.ignore)
+    classifier:SetLearned(settings.learned)
     UpdateCharacter()
     RebuildObjectives()
     classifier:SetClientObjectiveCheck(ClientNeeds)
@@ -730,6 +793,7 @@ eventFrame:SetScript("OnEvent", function(_, event)
         event == "GET_ITEM_INFO_RECEIVED" or event == "PLAYER_LEVEL_UP" then
         if event ~= "GET_ITEM_INFO_RECEIVED" then RebuildObjectives() end
         classifier:Invalidate()
+        LearnFromBags()
     end
     QueueRefresh()
 end)
@@ -780,7 +844,7 @@ function ns.Audit()
         local marks = {}
         for questID in pairs(quests or {}) do
             local mark = C_QuestLog.IsOnQuest(questID) and "!" or C_QuestLog.IsQuestFlaggedCompleted(questID) and "+" or
-                classifier:IsUnavailable(questID) and "x" or "?"
+                classifier:IsUnavailable(questID, itemID) and "x" or "?"
             marks[#marks + 1] = questID .. mark
         end
         table.sort(marks)
@@ -849,7 +913,7 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         for _, questID in ipairs(sorted) do
             local state = C_QuestLog.IsOnQuest(questID) and L(" (aktiv)", " (active)") or
                 C_QuestLog.IsQuestFlaggedCompleted(questID) and " (" .. L("abgegeben", "turned in") .. ")" or
-                classifier:IsUnavailable(questID) and " (" .. L("nicht verfügbar", "unavailable") .. ")" or
+                classifier:IsUnavailable(questID, itemID) and " (" .. L("nicht verfügbar", "unavailable") .. ")" or
                 " (" .. L("noch offen", "still open") .. ")"
             Message(string.format("%d — %s%s", questID, provider.Quest.Get(questID, "name") or "?", state))
         end
@@ -864,6 +928,10 @@ SlashCmdList.QUESTITEMPURGE = function(input)
             return
         end
         ns.ToggleIgnored(itemID)
+    elseif command == "tooltip" then
+        QIPDB.tooltip = QIPDB.tooltip == false
+        Message(QIPDB.tooltip and L("Tooltip-Hinweise aktiviert.", "Tooltip hints enabled.") or
+            L("Tooltip-Hinweise deaktiviert.", "Tooltip hints disabled."))
     elseif command == "audit" then
         ns.Audit()
     else
@@ -879,6 +947,6 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         Message(string.format(L("Item-Buttons: %d (Blizzard %d, Baganator %d, andere Taschen-Addons %d)",
             "Item buttons: %d (Blizzard %d, Baganator %d, other bag addons %d)"), total, counts.blizzard,
             counts.baganator, counts.generic))
-        Message("/qip list | on | off | refresh | width 1–6 | item <ID> | ignore <ID> | audit | hover")
+        Message("/qip list | on | off | refresh | width 1–6 | item <ID> | ignore <ID> | tooltip | audit | hover")
     end
 end

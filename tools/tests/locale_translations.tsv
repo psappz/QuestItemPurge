@@ -112,3 +112,7 @@
 111	Légende : + rendue, ! active, ? ouverte, x indisponible	Leyenda: + entregada, ! activa, ? abierta, x no disponible	Legenda: + consegnata, ! attiva, ? aperta, x non disponibile	Legenda: + entregue, ! ativa, ? aberta, x indisponível
 112	Aucun objet ignoré.	No hay objetos ignorados.	Nessun oggetto ignorato.	Nenhum item ignorado.
 113	Objets ignorés : %s	Objetos ignorados: %s	Oggetti ignorati: %s	Itens ignorados: %s
+114	Quête inconnue — peut se répéter	Misión desconocida: puede repetirse	Missione sconosciuta — potrebbe ripetersi	Missão desconhecida — pode se repetir
+115	QIP : aucune quête connue pour cet objet de quête	QIP: no se conoce ninguna misión para este objeto de misión	QIP: nessuna missione nota per questo oggetto di missione	QIP: nenhuma missão conhecida para este item de missão
+116	Infobulles QIP activées.	Indicaciones de QIP en la descripción activadas.	Suggerimenti QIP nel tooltip attivati.	Dicas do QIP na dica de ferramenta ativadas.
+117	Infobulles QIP désactivées.	Indicaciones de QIP en la descripción desactivadas.	Suggerimenti QIP nel tooltip disattivati.	Dicas do QIP na dica de ferramenta desativadas.

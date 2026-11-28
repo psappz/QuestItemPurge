@@ -103,7 +103,7 @@ local function QuestNames(entry, completedOnly)
     local unavailable = {}
     for questID in pairs(associations or {}) do
         if not completedOnly or C_QuestLog.IsQuestFlaggedCompleted(questID) then ids[#ids + 1] = questID
-        elseif ns.classifier:IsUnavailable(questID) then
+        elseif ns.classifier:IsUnavailable(questID, entry.itemID) then
             ids[#ids + 1] = questID
             unavailable[questID] = true
         end
@@ -127,6 +127,13 @@ local function Caution(entry)
     end
     if C_Item.GetItemSpell and C_Item.GetItemSpell(entry.itemID) then
         return L("Benutzbar – evtl. noch nützlich", "Usable — may still be useful")
+    end
+    local _, associations = ns.classifier:Classify(entry.itemID)
+    for questID in pairs(associations or {}) do
+        -- Learned from the quest log only: repeatability cannot be checked.
+        if not ns.provider.Quest.Exists(questID) then
+            return L("Quest unbekannt – evtl. wiederholbar", "Unknown quest — may repeat")
+        end
     end
 end
 

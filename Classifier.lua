@@ -16,7 +16,7 @@ end
 -- "pending" state, no availability checks that depend on quest history).
 function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
     local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, processed = 0 }
-    local character, clientNeeds, ignored
+    local character, clientNeeds, ignored, learned
     local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy" }
     local ids, cursor
 
@@ -31,13 +31,27 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
     end
 
     -- raceID/classID as returned by UnitRace/UnitClass; masks use bit (id - 1).
-    function self:SetCharacter(raceID, classID, level)
+    -- factionMask: race bits of the character's faction (other-faction quests
+    -- can never be done; another race or class of the own faction could be an
+    -- alt, so those only count when the item itself is bound).
+    function self:SetCharacter(raceID, classID, level, factionMask)
         character = {
             raceBit = type(raceID) == "number" and raceID > 0 and 2 ^ (raceID - 1) or nil,
             classBit = type(classID) == "number" and classID > 0 and 2 ^ (classID - 1) or nil,
             level = type(level) == "number" and level or nil,
+            factionMask = type(factionMask) == "number" and factionMask > 0 and factionMask or nil,
         }
         self:Invalidate()
+    end
+
+    -- Account-wide itemID -> {questID = true} learned from the quest log.
+    function self:SetLearned(set) learned = set; self:Invalidate() end
+
+    -- Soulbound or quest-bound: cannot be handed to an alt.
+    function self:IsBound(itemID)
+        if not getItemCategory or type(itemID) ~= "number" then return false end
+        local _, bindType = getItemCategory(itemID)
+        return bindType == 1 or bindType == 4
     end
 
     -- fn(itemID) -> questID when an active quest log objective names this item.
@@ -112,13 +126,27 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
     -- Permanently unavailable to this character: wrong race/class, too high a
     -- level, or closed by a mutually exclusive / follow-up / breadcrumb target
     -- quest. Missing prerequisites are NOT unavailability (they can still come).
-    function self:IsUnavailable(questID)
+    local function SharesBit(mask, other)
+        local bit = 1
+        while bit <= other do
+            if HasFlag(other, bit) and HasFlag(mask, bit) then return true end
+            bit = bit * 2
+        end
+        return false
+    end
+
+    function self:IsUnavailable(questID, itemID)
         if type(questID) ~= "number" or not db.Quest.Exists(questID) then return false end
         if character then
             local races = db.Quest.Get(questID, "requiredRaces")
-            if character.raceBit and type(races) == "number" and races > 0 and not HasFlag(races, character.raceBit) then return true end
+            if character.raceBit and type(races) == "number" and races > 0 and not HasFlag(races, character.raceBit) then
+                -- Other faction: never. Other race of the own faction: only for bound items.
+                if character.factionMask and not SharesBit(races, character.factionMask) then return true end
+                if self:IsBound(itemID) then return true end
+            end
             local classes = db.Quest.Get(questID, "requiredClasses")
-            if character.classBit and type(classes) == "number" and classes > 0 and not HasFlag(classes, character.classBit) then return true end
+            if character.classBit and type(classes) == "number" and classes > 0 and not HasFlag(classes, character.classBit) and
+                self:IsBound(itemID) then return true end
             local maxLevel = db.Quest.Get(questID, "requiredMaxLevel")
             if character.level and type(maxLevel) == "number" and maxLevel > 0 and character.level > maxLevel then return true end
         end
@@ -152,6 +180,9 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         -- Numeric provider fields use zero for "not set".
         if type(starter) == "number" and starter > 0 then quests[starter] = true end
         for questID in pairs(self.clientStarters[itemID] or {}) do quests[questID] = true end
+        for questID in pairs(learned and learned[itemID] or {}) do
+            if type(questID) == "number" and questID > 0 then quests[questID] = true end
+        end
 
         local status = "unrelated"
         local questItem = self:IsQuestItem(itemID)
@@ -179,7 +210,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
                 local anyCompleted, anyAhead = false, false
                 for questID in pairs(quests) do
                     if isCompleted(questID) then anyCompleted = true
-                    elseif not self:IsUnavailable(questID) then anyAhead = true end
+                    elseif not self:IsUnavailable(questID, itemID) then anyAhead = true end
                 end
                 if anyAhead and not anyCompleted then status = "pending" end
             end
@@ -202,7 +233,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
             for questID in pairs(started) do
                 if not db.Quest.Exists(questID) then return false end
                 local done = isCompleted(questID) and not self:IsRepeatableQuest(questID)
-                if not done and not self:IsUnavailable(questID) then return false end
+                if not done and not self:IsUnavailable(questID, itemID) then return false end
             end
             return true
         end
@@ -211,7 +242,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
             -- Other uses (including faction alternatives and repeatable quests)
             -- belong in the warning, not in a filter that hides this leftover.
             if isCompleted(questID) then return true end
-            if not self:IsUnavailable(questID) then allUnavailable = false end
+            if not self:IsUnavailable(questID, itemID) then allUnavailable = false end
         end
         -- Never turned in, but no associated quest can ever be done by this
         -- character (other faction/race/class, closed alternative).

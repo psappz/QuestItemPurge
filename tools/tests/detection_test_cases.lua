@@ -16,22 +16,39 @@
     items[136] = { class = 12 }; quests[36] = { objectives = { [3] = { { 136 } } } }
     items[137] = { class = 12 }; quests[37] = { objectives = { [3] = { { 137 } } } }
     items[138] = { class = 12 }; quests[38] = { objectives = { [3] = { { 138 } } }, requiredClasses = 4 }
+    items[139] = { class = 12 }; quests[39] = { objectives = { [3] = { { 139 } } }, requiredRaces = 16 }
     local allIds = db.Quest.GetAllIds
     db.Quest.GetAllIds = function()
         local ids = allIds()
-        for id = 30, 38 do ids[#ids + 1] = id end
+        for id = 30, 39 do ids[#ids + 1] = id end
         return ids
     end
     UnitRace = function() return "Orc", "Orc", 2 end
     UnitClass = function() return "Warrior", "WARRIOR", 1 end
     UnitLevel = function() return 20 end
+    UnitFactionGroup = function() return "Horde", "Horde" end
+    local bound = {}
+    local itemInfo = C_Item.GetItemInfo
+    C_Item.GetItemInfo = function(value)
+        local r = { itemInfo(value) }
+        local id = type(value) == "number" and value or tonumber(tostring(value):match("item:(%d+)"))
+        if r[1] then r[14] = bound[id] and 1 or 2 end
+        return unpack(r, 1, 14)
+    end
     ns.classifier:Begin(); while not ns.classifier:Step(50) do end
     event("PLAYER_LEVEL_UP"); advance(0.2)
     local c = ns.classifier
 
     -- Availability per character.
-    check(c:IsUnavailable(30), "Race-restricted quest of another race is unavailable")
-    check(c:IsUnavailable(38), "Class-restricted quest of another class is unavailable")
+    check(c:IsUnavailable(30, 130), "Quest of the other faction is unavailable")
+    check(not c:IsUnavailable(39, 139), "Own-faction race quest stays possible for a tradeable item (alt)")
+    check(not c:IsUnavailable(38, 138), "Other-class quest stays possible for a tradeable item (alt)")
+    bound[139] = true; bound[138] = true; c:Invalidate()
+    check(c:IsUnavailable(39, 139) and c:IsUnavailable(38, 138), "Bound items cannot reach an alt: race/class quests are unavailable")
+    check(c:Classify(139) == "orphan" and c:IsCompletedItem(139, C_QuestLog.IsQuestFlaggedCompleted),
+        "Bound item for another race's quest is a leftover")
+    bound[139] = nil; c:Invalidate()
+    check(c:Classify(139) == "pending", "Tradeable item for another race's quest is still ahead")
     check(not c:IsUnavailable(31), "Unrestricted quest stays available")
     check(c:Classify(131) == "pending", "Item of a quest still ahead is pending, not a leftover")
     check(not c:IsCompletedItem(131, C_QuestLog.IsQuestFlaggedCompleted), "Pending items never enter the checklist")
@@ -138,12 +155,66 @@
         "Audit lists items with quest states")
     DEFAULT_CHAT_FRAME.AddMessage = function() end
 
+    -- Learning from the quest log survives turn-in, also for quests QuestieDB lacks.
+    items[140] = { class = 12 }
+    put(8, 140)
+    log[2] = { questID = 98 }
+    local objectives = C_QuestLog.GetQuestObjectives
+    C_QuestLog.GetQuestObjectives = function(id)
+        if id == 98 then return { { type = "item", text = "Item 140: 1/1", finished = true } } end
+        return objectives(id)
+    end
+    active[98] = true; event("QUEST_LOG_UPDATE"); advance(0.2)
+    check(QIPDB.learned[140] and QIPDB.learned[140][98], "Quest log objective is learned for the bag item")
+    check(c:Classify(140) == "active", "Learned item is active while its quest is in the log")
+    log[2] = nil; active[98] = nil; completed[98] = true
+    event("QUEST_TURNED_IN"); advance(0.2)
+    check(c:Classify(140) == "orphan" and c:IsCompletedItem(140, C_QuestLog.IsQuestFlaggedCompleted),
+        "After turn-in the learned item is a leftover although QuestieDB lacks the quest")
+    ns.RefreshList()
+    local learnedRow
+    for _, row in ipairs(visibleRows()) do if row.entry.itemID == 140 then learnedRow = row end end
+    check(learnedRow and learnedRow.status.text:find("Quest unbekannt", 1, true), "Unknown-quest leftovers carry a caution")
+
+    -- Grey "?" on quest items without any known quest.
+    items[141] = { class = 12 }
+    put(9, 141)
+    local unknownButton = frame(UIParent, "DetUnknownButton")
+    unknownButton.objectType = "ItemButton"; unknownButton.name = "DetUnknownButton"
+    unknownButton.bag = 2; unknownButton.id = 1
+    unknownButton.icon = unknownButton:CreateTexture(); unknownButton.icon:SetTexture(9141)
+    -- Only the new button is "created" since the last scan.
+    EnumerateFrames = function(previous)
+        if previous ~= unknownButton then return unknownButton end
+    end
+    event("BAG_UPDATE_DELAYED"); advance(0.2)
+    EnumerateFrames = nil
+    check(c:Classify(141) == "unknown" and unknownButton.children[3]:IsShown(), "Quest item without known quest gets a grey ?")
+    GameTooltip:SetOwner(UIParent); GameTooltip:SetHyperlink("item:141")
+    check(has("Keine Quest zu diesem Questitem bekannt"), "Tooltip says no quest is known")
+
+    -- Quest level coloured by difficulty.
+    quests[31].questLevel = 25
+    GetQuestDifficultyColor = function(level) return { r = 1, g = 0.5, b = 0.25 } end
+    c:Invalidate(); GameTooltip:SetHyperlink("item:131")
+    check(has("|cffff7f3f[25]|r"), "Pending quest shows its level in difficulty colour")
+    GetQuestDifficultyColor = nil
+
+    -- Tooltip lines can be switched off.
+    SlashCmdList.QUESTITEMPURGE("tooltip")
+    GameTooltip:SetHyperlink("item:131")
+    check(QIPDB.tooltip == false and not has("Quest steht noch aus"), "/qip tooltip hides QIP tooltip lines")
+    SlashCmdList.QUESTITEMPURGE("tooltip")
+    GameTooltip:SetHyperlink("item:131")
+    check(QIPDB.tooltip and has("Quest steht noch aus"), "/qip tooltip restores them")
+
     -- Never deletes anything by itself.
     check(#deletes == deletesBeforeDetection, "Detection changes never touch the inventory")
 
     C_Item.GetItemSpell = nil
     C_QuestLog.GetNumQuestLogEntries, C_QuestLog.GetInfo, C_QuestLog.GetQuestObjectives = nil, nil, nil
-    UnitRace, UnitClass, UnitLevel = nil, nil, nil
+    UnitRace, UnitClass, UnitLevel, UnitFactionGroup = nil, nil, nil, nil
+    C_Item.GetItemInfo = itemInfo
     active[99] = nil
     db.Quest.GetAllIds = allIds
 end)()

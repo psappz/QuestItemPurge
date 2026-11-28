@@ -117,6 +117,10 @@ local translations = {
         ["Legend: + turned in, ! active, ? open, x unavailable"] = "Légende : + rendue, ! active, ? ouverte, x indisponible",
         ["No ignored items."] = "Aucun objet ignoré.",
         ["Ignored items: %s"] = "Objets ignorés : %s",
+        ["Unknown quest — may repeat"] = "Quête inconnue — peut se répéter",
+        ["QIP: No quest known for this quest item"] = "QIP : aucune quête connue pour cet objet de quête",
+        ["Tooltip hints enabled."] = "Infobulles QIP activées.",
+        ["Tooltip hints disabled."] = "Infobulles QIP désactivées.",
     },
     esES = {
         ["Check the items to review. Sellable items are kept."] = "Marca los objetos que quieras revisar. Se conservan los que se pueden vender.",
@@ -233,6 +237,10 @@ local translations = {
         ["Legend: + turned in, ! active, ? open, x unavailable"] = "Leyenda: + entregada, ! activa, ? abierta, x no disponible",
         ["No ignored items."] = "No hay objetos ignorados.",
         ["Ignored items: %s"] = "Objetos ignorados: %s",
+        ["Unknown quest — may repeat"] = "Misión desconocida: puede repetirse",
+        ["QIP: No quest known for this quest item"] = "QIP: no se conoce ninguna misión para este objeto de misión",
+        ["Tooltip hints enabled."] = "Indicaciones de QIP en la descripción activadas.",
+        ["Tooltip hints disabled."] = "Indicaciones de QIP en la descripción desactivadas.",
     },
     itIT = {
         ["Check the items to review. Sellable items are kept."] = "Seleziona gli oggetti da esaminare. Quelli vendibili vengono conservati.",
@@ -349,6 +357,10 @@ local translations = {
         ["Legend: + turned in, ! active, ? open, x unavailable"] = "Legenda: + consegnata, ! attiva, ? aperta, x non disponibile",
         ["No ignored items."] = "Nessun oggetto ignorato.",
         ["Ignored items: %s"] = "Oggetti ignorati: %s",
+        ["Unknown quest — may repeat"] = "Missione sconosciuta — potrebbe ripetersi",
+        ["QIP: No quest known for this quest item"] = "QIP: nessuna missione nota per questo oggetto di missione",
+        ["Tooltip hints enabled."] = "Suggerimenti QIP nel tooltip attivati.",
+        ["Tooltip hints disabled."] = "Suggerimenti QIP nel tooltip disattivati.",
     },
     ptBR = {
         ["Check the items to review. Sellable items are kept."] = "Marque os itens que deseja revisar. Itens vendáveis são mantidos.",
@@ -465,6 +477,10 @@ local translations = {
         ["Legend: + turned in, ! active, ? open, x unavailable"] = "Legenda: + entregue, ! ativa, ? aberta, x indisponível",
         ["No ignored items."] = "Nenhum item ignorado.",
         ["Ignored items: %s"] = "Itens ignorados: %s",
+        ["Unknown quest — may repeat"] = "Missão desconhecida — pode se repetir",
+        ["QIP: No quest known for this quest item"] = "QIP: nenhuma missão conhecida para este item de missão",
+        ["Tooltip hints enabled."] = "Dicas do QIP na dica de ferramenta ativadas.",
+        ["Tooltip hints disabled."] = "Dicas do QIP na dica de ferramenta desativadas.",
     },
 }
 local locale = GetLocale()

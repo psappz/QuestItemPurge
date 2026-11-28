@@ -11,16 +11,17 @@ real, provider = load_questiedb()
 ns = real.table()
 real.execute((ROOT / 'Classifier.lua').read_text(), 'QuestItemPurge', ns)
 
-CHARACTERS = [('Horde: Orc Warrior', 2, 1), ('Horde: Undead Mage', 5, 8),
-              ('Alliance: Human Paladin', 1, 2), ('Alliance: Night Elf Druid', 4, 11)]
+HORDE, ALLIANCE = 2 + 16 + 32 + 128, 1 + 4 + 8 + 64
+CHARACTERS = [('Horde: Orc Warrior', 2, 1, HORDE), ('Horde: Undead Mage', 5, 8, HORDE),
+              ('Alliance: Human Paladin', 1, 2, ALLIANCE), ('Alliance: Night Elf Druid', 4, 11, ALLIANCE)]
 SEASONAL = {-404, -402, -378, -376, -375, -374, -370, -369, -366, -364, -41, -22, -21}
 
-for label, race, klass in CHARACTERS:
+for label, race, klass, faction in CHARACTERS:
     completed = set()
     c = ns.NewClassifier(provider, lambda q: False, None, lambda q: q in completed)
     c.Begin(c)
     while not c.Step(c, 500): pass
-    c.SetCharacter(c, race, klass, 60)
+    c.SetCharacter(c, race, klass, 60, faction)  # item binding unknown offline: race/class of own faction stay possible
     counts = dict(quest_items=0, pending=0, unavailable_only=0, repeatable_only=0, seasonal=0, keys=0, unknown=0)
     for item_id in list(provider.Item.GetAllIds().values()):
         if not c.IsQuestItem(c, item_id):
