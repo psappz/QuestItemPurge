@@ -128,7 +128,13 @@ local function Caution(entry)
     if C_Item.GetItemSpell and C_Item.GetItemSpell(entry.itemID) then
         return L("Benutzbar – evtl. noch nützlich", "Usable — may still be useful")
     end
-    local _, associations = ns.classifier:Classify(entry.itemID)
+    local status, associations = ns.classifier:Classify(entry.itemID)
+    if status == "reward" then
+        return L("Belohnung – Verwendung unbekannt", "Reward — use unknown")
+    end
+    if ns.classifier:GetSource(entry.itemID) == "text" then
+        return L("Nur über Questtext erkannt", "Matched by quest text only")
+    end
     for questID in pairs(associations or {}) do
         -- Learned from the quest log only: repeatability cannot be checked.
         if not ns.provider.Quest.Exists(questID) then

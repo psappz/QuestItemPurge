@@ -1,4 +1,4 @@
-Quest Item Purge (QIP) 1.6.1
+Quest Item Purge (QIP) 1.6.2
 Für World of Warcraft: Forever, Interface 16001
 
 INSTALLATION
@@ -29,7 +29,10 @@ keine zugehörige Quest ist für diesen Charakter erreichbar (ab 1.6.0).
 Bernstein (dünn, ab 1.6.0): Die Quest steht noch aus – weder abgegeben noch
 angenommen, aber für diesen Charakter erreichbar. Kein Rest, nicht in der Liste.
 Blau (ab 1.6.0): Übrig, aber nur für wiederholbare Quests oder jährliche Events.
-Graues ? (ab 1.6.0): Questitem ohne bekannte Quest.
+Graues ? (ab 1.6.0): Questitem ohne bekannte Quest oder nur als Questbelohnung
+bekannt (ab 1.6.2: nach Abgabe der Belohnungsquest mit Hinweis in der Liste).
+Ab 1.6.2 werden Questitems ohne QuestieDB-Verknüpfung auch über ihren Namen im
+Zieltext einer Quest erkannt (Hinweis, nicht in „Alle wählen“).
 Andere Fraktion zählt als nicht erreichbar; andere Rasse/Klasse der eigenen Fraktion
 nur bei gebundenen Items (sonst könnte ein Twink sie nutzen).
 QIP merkt sich Questlog-Ziele (accountweit) und erkennt so Reste auch nach der Abgabe.
@@ -189,7 +192,7 @@ BEFEHLE
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-402 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+412 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

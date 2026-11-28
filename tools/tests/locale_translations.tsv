@@ -112,3 +112,8 @@
 111	QIP : aucune quête connue pour cet objet de quête	QIP: no se conoce ninguna misión para este objeto de misión	QIP: nessuna missione nota per questo oggetto di missione	QIP: nenhuma missão conhecida para este item de missão
 112	Infobulles QIP activées.	Indicaciones de QIP en la descripción activadas.	Suggerimenti QIP nel tooltip attivati.	Dicas do QIP na dica de ferramenta ativadas.
 113	Infobulles QIP désactivées.	Indicaciones de QIP en la descripción desactivadas.	Suggerimenti QIP nel tooltip disattivati.	Dicas do QIP na dica de ferramenta desativadas.
+114	Récompense — usage inconnu	Recompensa: uso desconocido	Ricompensa — uso sconosciuto	Recompensa — uso desconhecido
+115	Associé seulement par le texte	Solo asociado por el texto	Associato solo tramite testo	Associado só pelo texto
+116	QIP : récompense de quête sans utilisation connue	QIP: recompensa de misión sin uso conocido	QIP: ricompensa di missione senza uso noto	QIP: recompensa de missão sem uso conhecido
+117	QIP : associé via le texte de quête (nom de l'objet)	QIP: asociado por el texto de la misión (nombre del objeto)	QIP: associato tramite il testo della missione (nome dell'oggetto)	QIP: associado pelo texto da missão (nome do item)
+118	Récompense de quête	Recompensa de misión	Ricompensa di missione	Recompensa de missão

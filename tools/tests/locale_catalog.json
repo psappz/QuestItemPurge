@@ -112,5 +112,10 @@
   "Unknown quest — may repeat": "Quest unbekannt – evtl. wiederholbar",
   "QIP: No quest known for this quest item": "QIP: Keine Quest zu diesem Questitem bekannt",
   "Tooltip hints enabled.": "Tooltip-Hinweise aktiviert.",
-  "Tooltip hints disabled.": "Tooltip-Hinweise deaktiviert."
+  "Tooltip hints disabled.": "Tooltip-Hinweise deaktiviert.",
+  "Reward — use unknown": "Belohnung – Verwendung unbekannt",
+  "Matched by quest text only": "Nur über Questtext erkannt",
+  "QIP: Quest reward with no known use": "QIP: Questbelohnung ohne bekannte Verwendung",
+  "QIP: Matched by quest text (item name)": "QIP: Zuordnung über den Questtext (Itemname)",
+  "Quest reward": "Questbelohnung"
 }

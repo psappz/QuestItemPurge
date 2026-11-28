@@ -117,6 +117,11 @@ local translations = {
         ["QIP: No quest known for this quest item"] = "QIP : aucune quête connue pour cet objet de quête",
         ["Tooltip hints enabled."] = "Infobulles QIP activées.",
         ["Tooltip hints disabled."] = "Infobulles QIP désactivées.",
+        ["Reward — use unknown"] = "Récompense — usage inconnu",
+        ["Matched by quest text only"] = "Associé seulement par le texte",
+        ["QIP: Quest reward with no known use"] = "QIP : récompense de quête sans utilisation connue",
+        ["QIP: Matched by quest text (item name)"] = "QIP : associé via le texte de quête (nom de l'objet)",
+        ["Quest reward"] = "Récompense de quête",
     },
     esES = {
         ["Check the items to review. Sellable items are kept."] = "Marca los objetos que quieras revisar. Se conservan los que se pueden vender.",
@@ -233,6 +238,11 @@ local translations = {
         ["QIP: No quest known for this quest item"] = "QIP: no se conoce ninguna misión para este objeto de misión",
         ["Tooltip hints enabled."] = "Indicaciones de QIP en la descripción activadas.",
         ["Tooltip hints disabled."] = "Indicaciones de QIP en la descripción desactivadas.",
+        ["Reward — use unknown"] = "Recompensa: uso desconocido",
+        ["Matched by quest text only"] = "Solo asociado por el texto",
+        ["QIP: Quest reward with no known use"] = "QIP: recompensa de misión sin uso conocido",
+        ["QIP: Matched by quest text (item name)"] = "QIP: asociado por el texto de la misión (nombre del objeto)",
+        ["Quest reward"] = "Recompensa de misión",
     },
     itIT = {
         ["Check the items to review. Sellable items are kept."] = "Seleziona gli oggetti da esaminare. Quelli vendibili vengono conservati.",
@@ -349,6 +359,11 @@ local translations = {
         ["QIP: No quest known for this quest item"] = "QIP: nessuna missione nota per questo oggetto di missione",
         ["Tooltip hints enabled."] = "Suggerimenti QIP nel tooltip attivati.",
         ["Tooltip hints disabled."] = "Suggerimenti QIP nel tooltip disattivati.",
+        ["Reward — use unknown"] = "Ricompensa — uso sconosciuto",
+        ["Matched by quest text only"] = "Associato solo tramite testo",
+        ["QIP: Quest reward with no known use"] = "QIP: ricompensa di missione senza uso noto",
+        ["QIP: Matched by quest text (item name)"] = "QIP: associato tramite il testo della missione (nome dell'oggetto)",
+        ["Quest reward"] = "Ricompensa di missione",
     },
     ptBR = {
         ["Check the items to review. Sellable items are kept."] = "Marque os itens que deseja revisar. Itens vendáveis são mantidos.",
@@ -465,6 +480,11 @@ local translations = {
         ["QIP: No quest known for this quest item"] = "QIP: nenhuma missão conhecida para este item de missão",
         ["Tooltip hints enabled."] = "Dicas do QIP na dica de ferramenta ativadas.",
         ["Tooltip hints disabled."] = "Dicas do QIP na dica de ferramenta desativadas.",
+        ["Reward — use unknown"] = "Recompensa — uso desconhecido",
+        ["Matched by quest text only"] = "Associado só pelo texto",
+        ["QIP: Quest reward with no known use"] = "QIP: recompensa de missão sem uso conhecido",
+        ["QIP: Matched by quest text (item name)"] = "QIP: associado pelo texto da missão (nome do item)",
+        ["Quest reward"] = "Recompensa de missão",
     },
 }
 local locale = GetLocale()

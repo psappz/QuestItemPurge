@@ -15,9 +15,9 @@ end
 -- isCompleted is optional: without it the classifier keeps the 1.5 rules (no
 -- "pending" state, no availability checks that depend on quest history).
 function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
-    local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, processed = 0 }
+    local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, texts = {}, processed = 0 }
     local character, clientNeeds, ignored, learned
-    local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy" }
+    local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy", "objectivesText" }
     local ids, cursor
 
     local function add(target, itemID, questID)
@@ -90,6 +90,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         self.ready = false
         self.reverse = {}
         self.starters = {}
+        self.texts = {}
         self:Invalidate()
         ids = db.Quest.GetAllIds() -- Shared provider table: never change it.
         cursor, self.processed = 1, 0
@@ -115,6 +116,15 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
                 for _, itemID in ipairs((fields[4] or {})[3] or {}) do
                     add(self.reverse, itemID, questID)
                     add(self.starters, itemID, questID)
+                end
+                -- Objective text, lower-cased: delivery items QuestieDB does not link
+                -- ("Take X to ...") are found by their name (see TextQuests).
+                if type(fields[5]) == "table" then
+                    local parts = {}
+                    for _, line in ipairs(fields[5]) do
+                        if type(line) == "string" then parts[#parts + 1] = line end
+                    end
+                    if #parts > 0 then self.texts[questID] = table.concat(parts, " "):lower() end
                 end
             end
             cursor = cursor + 1
@@ -163,6 +173,28 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
             closed(db.Quest.Get(questID, "availableUntilCompleted"), false)
     end
 
+    -- Quests whose objective text names this item (only for quest items without
+    -- any other relation; names shorter than five characters are ignored).
+    function self:TextQuests(itemID)
+        local name = db.Item.Get(itemID, "name")
+        if type(name) ~= "string" or #name < 5 then return nil end
+        name = name:lower()
+        local found
+        for questID, text in pairs(self.texts) do
+            if text:find(name, 1, true) then
+                found = found or {}
+                found[questID] = true
+            end
+        end
+        return found
+    end
+
+    -- "text" or "reward" when the association is weaker than QuestieDB's links.
+    function self:GetSource(itemID)
+        local cached = self.cache[itemID]
+        return cached and cached.source
+    end
+
     function self:Classify(itemID)
         if type(itemID) ~= "number" or itemID <= 0 then return "unrelated" end
         if ignored and ignored[itemID] then return "ignored", {} end
@@ -186,6 +218,14 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
 
         local status = "unrelated"
         local questItem = self:IsQuestItem(itemID)
+        local source
+        if not next(quests) and questItem then
+            local byText = self:TextQuests(itemID)
+            if byText then
+                for questID in pairs(byText) do quests[questID] = true end
+                source = "text"
+            end
+        end
         -- The client's own quest log is a second source: an item named by an
         -- active objective is needed, even when QuestieDB lacks the association.
         local logQuest = clientNeeds and clientNeeds(itemID)
@@ -214,16 +254,30 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
                 end
                 if anyAhead and not anyCompleted then status = "pending" end
             end
+        elseif questItem and type(db.Item.Get(itemID, "questRewards")) == "table" and
+            next(db.Item.Get(itemID, "questRewards")) then
+            -- Only known as a quest reward: the use is unknown (could be a key), so
+            -- it is never red; once the reward quest is done it is listed with a caution.
+            for _, questID in ipairs(db.Item.Get(itemID, "questRewards")) do
+                if type(questID) == "number" and questID > 0 then quests[questID] = true end
+            end
+            status, source = "reward", "reward"
         elseif not db.Item.Exists(itemID) or questItem then
             -- Missing associations cannot prove that a quest item is obsolete.
             status = "unknown"
         end
-        self.cache[itemID] = { status = status, quests = quests }
+        self.cache[itemID] = { status = status, quests = quests, source = source }
         return status, quests
     end
 
     function self:IsCompletedItem(itemID, isCompleted)
         local status, quests = self:Classify(itemID)
+        if status == "reward" then
+            for questID in pairs(quests) do
+                if isCompleted(questID) then return true end
+            end
+            return false
+        end
         if status ~= "orphan" then return false end
         local started = self:GetStartedQuests(itemID)
         if next(started) then

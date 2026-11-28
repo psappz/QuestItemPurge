@@ -17,10 +17,15 @@
     items[137] = { class = 12 }; quests[37] = { objectives = { [3] = { { 137 } } } }
     items[138] = { class = 12 }; quests[38] = { objectives = { [3] = { { 138 } } }, requiredClasses = 4 }
     items[139] = { class = 12 }; quests[39] = { objectives = { [3] = { { 139 } } }, requiredRaces = 16 }
+    -- Delivery quest whose item QuestieDB does not link, and a reward-only quest item.
+    items[142] = { class = 12, name = "Big Book of Big Lizards" }
+    quests[42] = { objectivesText = { "Take the Big Book of Big Lizards to a druid at the summit." } }
+    items[143] = { class = 12, name = "Cache of Things", questRewards = { 43 } }; quests[43] = {}
+    items[144] = { class = 12, name = "Tome" }; quests[44] = { objectivesText = { "Read the Tome of Ages." } }
     local allIds = db.Quest.GetAllIds
     db.Quest.GetAllIds = function()
         local ids = allIds()
-        for id = 30, 39 do ids[#ids + 1] = id end
+        for id = 30, 44 do if quests[id] then ids[#ids + 1] = id end end
         return ids
     end
     UnitRace = function() return "Orc", "Orc", 2 end
@@ -154,6 +159,32 @@
     check(auditText:find("130 ", 1, true) and auditText:find("30x", 1, true) and auditText:find("31?", 1, true),
         "Audit lists items with quest states")
     DEFAULT_CHAT_FRAME.AddMessage = function() end
+
+    -- Objective text: an unlinked delivery item is found by its name.
+    check(c:Classify(142) == "pending" and c:GetSource(142) == "text", "Item named in a quest's objective text is linked to it")
+    completed[42] = true; c:Invalidate()
+    check(c:Classify(142) == "orphan" and c:IsCompletedItem(142, C_QuestLog.IsQuestFlaggedCompleted),
+        "Text-linked item is a leftover after the delivery quest")
+    check(c:Classify(144) == "unknown", "Names shorter than five characters are not matched")
+    -- Reward-only quest items: never red, listed with a caution once the quest is done.
+    check(c:Classify(143) == "reward" and ns.MarkerColor(143, false) == nil, "Reward-only quest item gets no coloured border")
+    completed[43] = true; c:Invalidate()
+    check(c:IsCompletedItem(143, C_QuestLog.IsQuestFlaggedCompleted), "Reward item is listed after its quest")
+    put(10, 142); put(11, 143)
+    ns.RefreshList()
+    local textRow, rewardRow
+    for _, row in ipairs(visibleRows()) do
+        if row.entry.itemID == 142 then textRow = row elseif row.entry.itemID == 143 then rewardRow = row end
+    end
+    check(textRow and textRow.status.text:find("Questtext", 1, true), "Text-linked leftover carries a caution")
+    check(rewardRow and rewardRow.status.text:find("Belohnung", 1, true), "Reward leftover carries a caution")
+    click(windowButton("Alle wählen"))
+    check(not textRow.check:GetChecked() and not rewardRow.check:GetChecked(), "Weak matches are never part of Select all")
+    click(windowButton("Auswahl leeren"))
+    GameTooltip:SetOwner(UIParent); GameTooltip:SetHyperlink("item:143")
+    check(has("Questbelohnung ohne bekannte Verwendung") and has("Quest 43"), "Reward tooltip names the reward quest")
+    GameTooltip:SetHyperlink("item:142")
+    check(has("Questtext"), "Tooltip says the item was matched by quest text")
 
     -- Learning from the quest log survives turn-in, also for quests QuestieDB lacks.
     items[140] = { class = 12 }

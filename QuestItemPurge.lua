@@ -85,6 +85,23 @@ function ns.AddQuestWarningTooltip(tooltip, itemID)
         if type(name) ~= "string" or name == "" then name = L("Quest", "Quest") .. " " .. questID end
         return QuestLevelPrefix(questID) .. string.format("%s (%d)", name, questID)
     end
+    if status == "reward" then
+        warningTooltips[tooltip] = itemID
+        tooltip:AddLine(" ")
+        tooltip:AddLine(L("QIP: Questbelohnung ohne bekannte Verwendung", "QIP: Quest reward with no known use"), 0.6, 0.6, 0.6, true)
+        local rewards = {}
+        for questID in pairs(associations or {}) do rewards[#rewards + 1] = questID end
+        table.sort(rewards)
+        for _, questID in ipairs(rewards) do
+            local done = C_QuestLog.IsQuestFlaggedCompleted(questID)
+            tooltip:AddLine(QuestLabel(questID) .. " — " .. (done and L("abgegeben", "turned in") or L("noch offen", "still open")), 0.75, 0.75, 0.75, true)
+        end
+        return
+    end
+    if classifier:GetSource(itemID) == "text" then
+        warningTooltips[tooltip] = itemID
+        tooltip:AddLine(L("QIP: Zuordnung über den Questtext (Itemname)", "QIP: Matched by quest text (item name)"), 0.6, 0.6, 0.6, true)
+    end
     if status == "pending" then
         warningTooltips[tooltip] = itemID
         tooltip:AddLine(" ")
@@ -445,8 +462,9 @@ local function UpdateButton(button)
     end
     local itemID, nativeActive = ReadButton(button, record)
     -- Grey "?": a quest item QIP could not connect to any quest.
-    record.unknown:SetShown(itemID ~= nil and not nativeActive and classifier:Classify(itemID) == "unknown" and
-        classifier:IsQuestItem(itemID))
+    local itemStatus = itemID and classifier:Classify(itemID)
+    record.unknown:SetShown(itemID ~= nil and not nativeActive and
+        ((itemStatus == "unknown" and classifier:IsQuestItem(itemID)) or itemStatus == "reward"))
     ns.UpdateQuestWarning(record.warning, itemID)
     local faded = IsFaded(button)
     record.warning:SetAlpha(faded and 0.25 or 1)
@@ -811,6 +829,7 @@ StatusLabel = function(status)
         loading = L("Daten werden geladen", "Loading data"),
         unknown = L("Keine verlässliche Zuordnung", "No reliable association"), unrelated = L("Kein Questbezug", "No quest association"),
         pending = L("Quest steht noch aus", "Quest still ahead"), ignored = L("Ignoriert", "Ignored"),
+        reward = L("Questbelohnung", "Quest reward"),
     }
     return labels[status] or tostring(status)
 end
