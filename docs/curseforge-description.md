@@ -18,10 +18,10 @@ Turned-in quests leave things behind: a letter that started a chain, a relic nob
 |---|---|
 | 🟥 **Red border** | **Leftover.** A quest it belongs to is turned in, or none of its quests can be done by your character. |
 | 🟧 **Thin amber border** | **Still ahead.** The quest is not done and not accepted yet, but you can still do it. Keep it. |
-| 🟦 **Blue border** | **Comes back.** Only repeatable quests or yearly events (holidays, Darkmoon Faire) use it. |
+| 🟦 **Blue border** | **Keep.** Only repeatable quests or yearly events use it – or it is **usable** without an open quest (summons a boss, creates an item, is a tool). Never offered for deletion. |
 | 🟩 **Green border** | **Needed now.** A normal trade good an *active* quest asks for. |
 | ⚠️ **Yellow / blue triangle** | **Other uses.** Another quest you have not turned in still needs this item (blue: only repeatable ones). |
-| ❔ **Grey "?"** | **Unknown.** A quest item no quest is known for. |
+| ❔ **Grey "?"** | **Unknown.** A quest item no quest is known for – QIP never suggests deleting it. |
 
 Hover any item: the tooltip names the quests, their state and their **level in quest-log colours**.
 
@@ -51,6 +51,8 @@ Hover any item: the tooltip names the quests, their state and their **level in q
 | **repeatable** and **yearly** quests | their items get the blue "comes back" border |
 | your **quest log** | items named in objectives are protected – and remembered after turn-in, even for quests QuestieDB does not know |
 | **quest starters** | they are only listed when every quest they start is done for good |
+| what a **quest item** is | besides the "Quest" class it uses the game's quest-item flag, quest text and item type: miscellaneous items without vendor value that are no reagent and not sold anywhere – never trade goods, gear, consumables or recipes |
+| **usable** items | boss summons, crafting components and tools stay in your bags – blue border, never in the checklist |
 
 ---
 
