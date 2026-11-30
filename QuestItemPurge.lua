@@ -325,15 +325,21 @@ local function ForeignView(button)
         local ok, cached = pcall(button.IsCached, button)
         if ok and cached then return true end
     end
-    local parent = button
-    for _ = 1, 14 do
-        if not parent then break end
-        if parent.lastCharacter ~= nil and parent.liveCharacter ~= nil then
-            return parent.lastCharacter ~= parent.liveCharacter
+    local ok, foreign = pcall(function()
+        local parent = button
+        for _ = 1, 14 do
+            if type(parent) ~= "table" then break end
+            if parent.lastCharacter ~= nil and parent.liveCharacter ~= nil then
+                return parent.lastCharacter ~= parent.liveCharacter
+            end
+            local getParent = parent.GetParent
+            if type(getParent) ~= "function" then break end
+            parent = getParent(parent)
         end
-        parent = parent.GetParent and parent:GetParent()
-    end
-    return false
+        return false
+    end)
+    -- An unreadable ancestor proves nothing about ownership: treat it as foreign.
+    return not ok or foreign == true
 end
 
 local function ResolveSlot(button)
@@ -375,14 +381,31 @@ local function VerifyGeneric(button)
     return nil
 end
 
-local function IsGenericCandidate(frame)
-    if buttons[frame] then return false end
-    if type(frame.IsForbidden) == "function" and frame:IsForbidden() then return false end
+-- Frames of other UI code can be forbidden or restricted to a secure context;
+-- calling any method on them from addon code raises an error. Check first and
+-- never let a foreign frame break the scan.
+local function Accessible(frame)
+    if type(frame) ~= "table" then return false end
+    local ok, result = pcall(function()
+        if type(frame.CanBeAccessedInContext) == "function" and not frame:CanBeAccessedInContext() then return false end
+        if type(frame.IsForbidden) == "function" and frame:IsForbidden() then return false end
+        return true
+    end)
+    return ok and result == true
+end
+
+local function CandidateCheck(frame)
     if type(frame.IsObjectType) ~= "function" or not frame:IsObjectType("Button") then return false end
     -- Baganator buttons are handled through its public skin API while it is connected.
     if baganatorConnected and (frame.BGR ~= nil or type(frame.SetItemDetails) == "function") then return false end
     if frame.qipQuestWarning or not IconOf(frame) then return false end
     return type(frame.GetBagID) == "function" or NumberField(frame, "bagID", "bagId", "bag") ~= nil
+end
+
+local function IsGenericCandidate(frame)
+    if frame == nil or buttons[frame] or not Accessible(frame) then return false end
+    local ok, result = pcall(CandidateCheck, frame)
+    return ok and result == true
 end
 
 local function IsFaded(button)
@@ -942,8 +965,9 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         local focus = GetMouseFoci and GetMouseFoci()[1] or (GetMouseFocus and GetMouseFocus())
         local button = focus
         for _ = 1, 3 do
-            if not button or buttons[button] or IsGenericCandidate(button) then break end
-            button = button.GetParent and button:GetParent()
+            if not button or buttons[button] or IsGenericCandidate(button) or not Accessible(button) then break end
+            local ok, parent = pcall(button.GetParent, button)
+            button = ok and parent or nil
         end
         if not button or not (buttons[button] or IsGenericCandidate(button)) then
             Message(L("Kein Item-Button unter dem Mauszeiger.", "No item button under the mouse cursor."))

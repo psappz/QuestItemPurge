@@ -1,4 +1,4 @@
-Quest Item Purge (QIP) 1.7.0
+Quest Item Purge (QIP) 1.7.1
 Für World of Warcraft: Forever, Interface 16001
 
 INSTALLATION
@@ -200,7 +200,7 @@ BEFEHLE
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-421 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+424 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

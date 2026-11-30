@@ -184,5 +184,26 @@ for _, text in ipairs(messages) do if text:find("Item-Buttons", 1, true) then st
 check(statusLine and statusLine:find("andere Taschen-Addons", 1, true), "Status reports generic bag addon buttons")
 DEFAULT_CHAT_FRAME.AddMessage = function() end
 GetMouseFoci = nil
+-- Forbidden or context-restricted frames (secure UI): any method call would error.
+local function hostile(name, field, value)
+    local f = frame(genericBags, name)
+    f.objectType = "ItemButton"; f.bag = 0; f.id = 1
+    withIcon(f, "icon", 100)
+    f[field] = value
+    f.IsObjectType = function() error("Attempt to access forbidden object from code tainted by an AddOn") end
+    f.GetParent = function() error("Attempt to access forbidden object from code tainted by an AddOn") end
+    return f
+end
+local forbidden = hostile("GenericForbidden1", "IsForbidden", function() return true end)
+local restricted = hostile("GenericRestricted1", "CanBeAccessedInContext", function() return false end)
+local throwing = hostile("GenericThrowing1", "IsForbidden", function() error("forbidden") end)
+local ok, err = pcall(function() event("BAG_UPDATE_DELAYED"); advance(0.2) end)
+check(ok, "Scanning forbidden/restricted frames raises no error: " .. tostring(err))
+check(#forbidden.children == 0 and #restricted.children == 0 and #throwing.children == 0,
+    "Forbidden or context-restricted frames are never decorated")
+GetMouseFoci = function() return { restricted } end
+ok = pcall(SlashCmdList.QUESTITEMPURGE, "hover")
+check(ok, "Hover diagnostic survives a restricted frame under the mouse")
+GetMouseFoci = nil
 check(#deletes == deletesBeforeGeneric, "Generic bag support never touches the inventory")
 EnumerateFrames = nil
