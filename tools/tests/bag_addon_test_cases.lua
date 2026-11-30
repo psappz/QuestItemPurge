@@ -201,6 +201,16 @@ local ok, err = pcall(function() event("BAG_UPDATE_DELAYED"); advance(0.2) end)
 check(ok, "Scanning forbidden/restricted frames raises no error: " .. tostring(err))
 check(#forbidden.children == 0 and #restricted.children == 0 and #throwing.children == 0,
     "Forbidden or context-restricted frames are never decorated")
+-- An unexpected error during a scan must not block later scans for the session.
+local enumerate = EnumerateFrames
+EnumerateFrames = function() error("unexpected") end
+ok = pcall(function() event("BAG_UPDATE_DELAYED"); advance(0.2) end)
+check(ok, "An error inside the frame scan is contained")
+EnumerateFrames = enumerate
+local afterError = itemButton(genericBags, "GenericAfterError1")
+afterError.bag = 0; afterError.id = 1; withIcon(afterError, "icon", 100)
+event("BAG_UPDATE_DELAYED"); advance(0.2)
+check(marked(afterError), "Scanning resumes after a failed scan")
 GetMouseFoci = function() return { restricted } end
 ok = pcall(SlashCmdList.QUESTITEMPURGE, "hover")
 check(ok, "Hover diagnostic survives a restricted frame under the mouse")

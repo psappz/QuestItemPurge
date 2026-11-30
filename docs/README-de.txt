@@ -200,7 +200,7 @@ BEFEHLE
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
 PRÜFUNG
-424 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
+426 Verhaltenstests (1.6.0: 33 für Taschen-Addons, 45 für die neue Erkennung) mit Lua 5.1 und simulierten WoW-Frames/-Inventaren bestanden.
 Geprüft wurden unter anderem Queststatuswechsel, Warnfarben, Tooltip-Aktualisierung,
 Materialfilter, Checkliste, gespeicherte Bank und Minimap-Rechtsklick.
 Regression 1.2.1: Ein Item bleibt nach einer Questabgabe in der Liste, auch wenn

@@ -657,19 +657,28 @@ local scanLast, scanRunning
 local function ScanForItemButtons()
     if scanRunning or type(EnumerateFrames) ~= "function" then return end
     scanRunning = true
-    local function Chunk()
-        local start, count, found = debugprofilestop(), 0, false
+    local found = false
+    -- Returns true when more frames remain for the next chunk.
+    local function Step()
+        local start, count = debugprofilestop(), 0
         local frame = EnumerateFrames(scanLast)
         while frame do
+            -- Remember the frame first: a frame that fails is skipped next time.
             scanLast = frame
-            if IsGenericCandidate(frame) then Attach(frame, "generic"); found = true end
+            if IsGenericCandidate(frame) and pcall(Attach, frame, "generic") then found = true end
             count = count + 1
-            if count % 250 == 0 and debugprofilestop() - start >= 2 then
-                C_Timer.After(0, Chunk)
-                return
-            end
+            if count % 250 == 0 and debugprofilestop() - start >= 2 then return true end
             frame = EnumerateFrames(frame)
         end
+        return false
+    end
+    local function Chunk()
+        local ok, more = pcall(Step)
+        if ok and more then
+            C_Timer.After(0, Chunk)
+            return
+        end
+        -- Finished or failed: never leave the scan blocked for the session.
         scanRunning = false
         if found then QueueRefresh() end
     end

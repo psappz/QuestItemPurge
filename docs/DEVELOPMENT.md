@@ -34,7 +34,7 @@ Diese Entscheidungen sind festgelegt und dürfen nicht beiläufig geändert werd
 - Markiert wird nur, wenn der Platz im eigenen Inventar (persönliche Taschen/Bank) das gezeigte Item enthält: Item-ID des Buttons (`info.id`, `itemID`, Link) oder – ohne solche Angabe – gleiches Symbol.
 - Fremde Ansichten: `IsCached()` oder `lastCharacter ~= liveCharacter` in der Elternkette → nie markieren, kein Tooltip.
 - Suche: inkrementelles `EnumerateFrames` ab dem zuletzt gesehenen Frame, Zeitbudget 2 ms; kein Polling; im Kampf keine neuen Overlays (werden nach dem Kampf angehängt).
-- Fremde Frames nur nach `Accessible()` (CanBeAccessedInContext, IsForbidden, beides per pcall) anfassen; Kandidatenprüfung, Elternkette und Hover laufen in pcall (1.7.1, Spielerbericht).
+- Fremde Frames nur nach `Accessible()` (CanBeAccessedInContext, IsForbidden, beides per pcall) anfassen; Kandidatenprüfung, Elternkette und Hover laufen in pcall; der Frame-Scan läuft in pcall und gibt sich nach Fehlern frei (1.7.1, Spielerbericht).
 - Aktualisierung: Hook auf `SetTexture` des Itemsymbols; Baganator weiter über seine öffentliche Skins-API.
 
 ## Sprachen
