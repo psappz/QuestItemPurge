@@ -24,7 +24,8 @@ for label, race, klass, faction in CHARACTERS:
     c.SetCharacter(c, race, klass, 60, faction)  # item binding unknown offline: race/class of own faction stay possible
     counts = dict(quest_items=0, pending=0, unavailable_only=0, repeatable_only=0, seasonal=0, keys=0, unknown=0)
     for item_id in list(provider.Item.GetAllIds().values()):
-        if not c.IsQuestItem(c, item_id):
+        r = c.IsQuestItem(c, item_id)
+        if not (r[0] if isinstance(r, tuple) else r):
             continue
         status, quests = c.Classify(c, item_id)
         if status == 'unknown':

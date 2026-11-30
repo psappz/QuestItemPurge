@@ -57,12 +57,15 @@ def expected_eligible(item_id, quest_item, completed):
     if starting:
         return all(provider.Quest.Exists(q) and completed(q) and not classifier.IsRepeatableQuest(classifier, q) for q in starting)
     return quest_item
+def lua_first(value):
+    return value[0] if isinstance(value, tuple) else value
 checks = 0
 shared_checks = 0
 starter_checks = 0
 for item_id, quest_set in classifier.reverse.items():
     status, relations = classifier.Classify(classifier, item_id)
-    quest_item = classifier.IsQuestItem(classifier, item_id)
+    # Lua returns (isQuestItem, strength); lupa hands both back as a tuple.
+    quest_item = bool(lua_first(classifier.IsQuestItem(classifier, item_id)))
     assert status == ('orphan' if quest_item else 'unrelated'), (item_id, status)
     quest_id = next(iter(quest_set))
     active_ids.add(quest_id)
@@ -72,7 +75,7 @@ for item_id, quest_set in classifier.reverse.items():
     assert not classifier.IsCompletedItem(classifier, item_id, lambda _: True)
     active_ids.clear()
     classifier.Invalidate(classifier)
-    assert classifier.IsCompletedItem(classifier, item_id, lambda _: True) == expected_eligible(item_id, quest_item, lambda _: True)
+    assert classifier.IsCompletedItem(classifier, item_id, lambda _: True) == expected_eligible(item_id, quest_item, lambda _: True), (item_id, status, quest_item, sorted(starts.get(item_id, set())), [classifier.IsRepeatableQuest(classifier, q) for q in starts.get(item_id, set())])
     assert classifier.IsCompletedItem(classifier, item_id, lambda q: q == quest_id) == expected_eligible(item_id, quest_item, lambda q: q == quest_id)
     assert not classifier.IsCompletedItem(classifier, item_id, lambda _: False)
     assert classifier.GetSharedQuestWarning(classifier, item_id, lambda _: True) is None
@@ -91,7 +94,7 @@ print(f'PASS: {shared_checks} real items with multiple quest associations checke
 for item_id, expected_starts in starts.items():
     actual = set(classifier.GetStartedQuests(classifier, item_id))
     assert actual == expected_starts, (item_id, actual, expected_starts)
-    assert classifier.IsQuestItem(classifier, item_id)
+    assert lua_first(classifier.IsQuestItem(classifier, item_id))
     assert classifier.IsCompletedItem(classifier, item_id, lambda _: True) == expected_eligible(item_id, True, lambda _: True), item_id
     assert not classifier.IsCompletedItem(classifier, item_id, lambda _: False)
     starter_checks += 1
