@@ -83,6 +83,7 @@ No markings in your bag addon? Hover an item and type `/qip hover` – QIP expla
 | `/qip audit` | Every item with a quest relation and the state of its quests |
 | `/qip item <ID>` | The quests of one item |
 | `/qip hover` | How QIP read the item button under the mouse |
+| `/qip perf` | Update timings since `/qip perf reset` (for bug reports) |
 | `/qip refresh` | Re-read QuestieDB |
 
 🖱️ Minimap icon: **left-click** checklist · **right-click** markings on/off · **drag** to move
