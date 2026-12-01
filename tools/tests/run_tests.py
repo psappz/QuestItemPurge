@@ -24,6 +24,7 @@ deletion_suite = (ROOT / 'tools/tests/deletion_test_cases.lua').read_text()
 deletion_suite = deletion_suite.replace('-- Capture the real Lua-created', (ROOT / 'tools/tests/starter_test_cases.lua').read_text() + '\n-- Capture the real Lua-created')
 bag_suite = (ROOT / 'tools/tests/bag_addon_test_cases.lua').read_text()
 detection_suite = (ROOT / 'tools/tests/detection_test_cases.lua').read_text()
+detection_suite += '\n' + (ROOT / 'tools/tests/perf_test_cases.lua').read_text()
 suite = suite.replace('return passed', deletion_suite + '\n' + bag_suite + '\n' + detection_suite + '\nreturn passed')
 count = lua.execute(suite)
 print(f'PASS: {count} behavioral checks (Lua 5.1, simulated WoW UI and inventory).')
@@ -57,6 +58,15 @@ def expected_eligible(item_id, quest_item, completed):
     if starting:
         return all(provider.Quest.Exists(q) and completed(q) and not classifier.IsRepeatableQuest(classifier, q) for q in starting)
     return quest_item
+# Objective-text matching scans every quest text once per item, then remembers it.
+named = next(i for i in provider.Item.GetAllIds().values() if len(provider.Item.Get(i, 'name') or '') >= 5)
+scans = classifier.stats.textScans
+first = classifier.TextQuests(classifier, named)
+classifier.Invalidate(classifier)
+second = classifier.TextQuests(classifier, named)
+assert classifier.stats.textScans == scans + 1 and first == second, 'text match is cached across invalidations'
+print('PASS: objective-text matches are cached across cache invalidations.')
+
 def lua_first(value):
     return value[0] if isinstance(value, tuple) else value
 checks = 0

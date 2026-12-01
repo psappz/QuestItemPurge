@@ -9,6 +9,14 @@ local L = ns.L
 local warningTooltips = setmetatable({}, { __mode = "k" })
 local tooltipHooks = setmetatable({}, { __mode = "k" })
 local tooltipProcessorHooked
+local tooltipItem = setmetatable({}, { __mode = "k" })
+local tooltipKey = setmetatable({}, { __mode = "k" })
+local questStateDirty = false
+local clock = debugprofilestop
+-- /qip perf: counts and milliseconds since the last reset.
+local perf = { since = 0, refreshes = 0, refreshMs = 0, refreshMax = 0, markers = 0, markerMs = 0,
+    tooltips = 0, tooltipMs = 0, rebuilds = 0, invalidations = 0, itemInvalidations = 0, events = {} }
+ns.perf = perf
 
 local function Message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cffff4444Quest Item Purge (QIP):|r " .. text)
@@ -320,33 +328,28 @@ end
 
 -- Views of other characters: Bagnon/Inventorian expose IsCached(), Baganator-style
 -- views keep lastCharacter/liveCharacter on an ancestor. Unknown views pass.
+local Accessible
 local function ForeignView(button)
-    if type(button.IsCached) == "function" then
-        local ok, cached = pcall(button.IsCached, button)
-        if ok and cached then return true end
-    end
-    local ok, foreign = pcall(function()
-        local parent = button
-        for _ = 1, 14 do
-            if type(parent) ~= "table" then break end
-            if parent.lastCharacter ~= nil and parent.liveCharacter ~= nil then
-                return parent.lastCharacter ~= parent.liveCharacter
-            end
-            local getParent = parent.GetParent
-            if type(getParent) ~= "function" then break end
-            parent = getParent(parent)
+    if type(button.IsCached) == "function" and button:IsCached() then return true end
+    local parent = button
+    for _ = 1, 14 do
+        -- An unreadable ancestor proves nothing about ownership: treat it as foreign.
+        if not Accessible(parent) then return true end
+        if parent.lastCharacter ~= nil and parent.liveCharacter ~= nil then
+            return parent.lastCharacter ~= parent.liveCharacter
         end
-        return false
-    end)
-    -- An unreadable ancestor proves nothing about ownership: treat it as foreign.
-    return not ok or foreign == true
+        if type(parent.GetParent) ~= "function" then return false end
+        parent = parent:GetParent()
+        if parent == nil then return false end
+    end
+    return false
 end
 
 local function ResolveSlot(button)
     local bag
     if type(button.GetBagID) == "function" then
-        local ok, value = pcall(button.GetBagID, button)
-        if ok and type(value) == "number" then bag = value end
+        local value = button:GetBagID()
+        if type(value) == "number" then bag = value end
     end
     bag = bag or NumberField(button, "bagID", "bagId", "bag")
     if not bag then
@@ -382,16 +385,13 @@ local function VerifyGeneric(button)
 end
 
 -- Frames of other UI code can be forbidden or restricted to a secure context;
--- calling any method on them from addon code raises an error. Check first and
--- never let a foreign frame break the scan.
-local function Accessible(frame)
+-- calling other methods on them from addon code raises an error. These two
+-- checks are allowed on any frame, so look before touching it (no pcall).
+Accessible = function(frame)
     if type(frame) ~= "table" then return false end
-    local ok, result = pcall(function()
-        if type(frame.CanBeAccessedInContext) == "function" and not frame:CanBeAccessedInContext() then return false end
-        if type(frame.IsForbidden) == "function" and frame:IsForbidden() then return false end
-        return true
-    end)
-    return ok and result == true
+    if type(frame.CanBeAccessedInContext) == "function" and not frame:CanBeAccessedInContext() then return false end
+    if type(frame.IsForbidden) == "function" and frame:IsForbidden() then return false end
+    return true
 end
 
 local function CandidateCheck(frame)
@@ -404,8 +404,7 @@ end
 
 local function IsGenericCandidate(frame)
     if frame == nil or buttons[frame] or not Accessible(frame) then return false end
-    local ok, result = pcall(CandidateCheck, frame)
-    return ok and result == true
+    return CandidateCheck(frame) == true
 end
 
 local function IsFaded(button)
@@ -413,6 +412,18 @@ local function IsFaded(button)
     if button.matchesSearch == false then return true end
     local overlay = button.searchOverlay or button.SearchOverlay
     return type(overlay) == "table" and type(overlay.IsShown) == "function" and overlay:IsShown() or false
+end
+
+-- What the QIP tooltip lines of an item depend on; compared before rebuilding a shown tooltip.
+function ns.TooltipKey(itemID)
+    if not classifier then return "none" end
+    local status, quests = classifier:Classify(itemID)
+    local done = 0
+    for questID in pairs(quests or {}) do
+        if C_QuestLog.IsQuestFlaggedCompleted(questID) then done = done + 1 end
+    end
+    local kind = classifier:GetSharedQuestWarning(itemID, C_QuestLog.IsQuestFlaggedCompleted)
+    return string.format("%s:%s:%d:%s", tostring(status), tostring(kind), done, tostring(Enabled()))
 end
 
 local function InitializeWarningTooltips()
@@ -429,7 +440,13 @@ local function InitializeWarningTooltips()
             if issecretvalue and issecretvalue(link) then return end
             itemID = type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
         end
+        local start = clock()
+        -- Remember what the lines were built from: a refresh rebuilds the tooltip only if that changed.
+        tooltipItem[tooltip] = type(itemID) == "number" and itemID or nil
+        tooltipKey[tooltip] = tooltipItem[tooltip] and ns.TooltipKey(itemID)
         ns.AddQuestWarningTooltip(tooltip, itemID)
+        perf.tooltips = perf.tooltips + 1
+        perf.tooltipMs = perf.tooltipMs + clock() - start
     end
     local modern = TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and
         Enum.TooltipDataType and type(GameTooltip.GetPrimaryTooltipData) == "function"
@@ -441,7 +458,9 @@ local function InitializeWarningTooltips()
         if not tooltipHooks[tooltip] then
             tooltipHooks[tooltip] = true
             hooksecurefunc(tooltip, "ClearLines", function() warningTooltips[tooltip] = nil end)
-            tooltip:HookScript("OnHide", function() warningTooltips[tooltip] = nil end)
+            tooltip:HookScript("OnHide", function()
+                warningTooltips[tooltip], tooltipItem[tooltip], tooltipKey[tooltip] = nil, nil, nil
+            end)
             if not modern and tooltip:HasScript("OnTooltipSetItem") then
                 tooltip:HookScript("OnTooltipSetItem", Add)
             end
@@ -506,6 +525,7 @@ local function UpdateButton(button)
         return
     end
     local itemID, nativeActive = ReadButton(button, record)
+    record.itemID = itemID
     -- Grey "?": a quest item QIP could not connect to any quest.
     local itemStatus = itemID and classifier:Classify(itemID)
     record.unknown:SetShown(itemID ~= nil and not nativeActive and
@@ -537,10 +557,13 @@ local function QueueMarkerUpdate(button)
     markersQueued = true
     C_Timer.After(0.05, function()
         markersQueued = false
+        local start = clock()
         for dirty in pairs(dirtyButtons) do
             dirtyButtons[dirty] = nil
             UpdateButton(dirty)
+            perf.markers = perf.markers + 1
         end
+        perf.markerMs = perf.markerMs + clock() - start
     end)
 end
 
@@ -573,7 +596,7 @@ local function HookBaganatorButton(button)
                 -- Clear immediately on pool reuse; the owning view can update later
                 -- in the same frame, so classify after its update has finished.
                 HideMarkers(buttons[button])
-                QueueRefresh()
+                QueueMarkerUpdate(button)
             end)
         end
     end
@@ -595,7 +618,7 @@ local function Attach(button, kind)
     local anchor = kind == "generic" and IconOf(button) or nil
     buttons[button] = { kind = kind, border = NewBorder(button, anchor), warning = ns.CreateQuestWarning(button, anchor),
         unknown = NewUnknownMark(button, anchor) }
-    button:HookScript("OnShow", function() QueueRefresh() end)
+    button:HookScript("OnShow", function() QueueMarkerUpdate(button) end)
     button:HookScript("OnHide", function() HideMarkers(buttons[button]) end)
     if kind == "generic" then
         -- Every bag addon finally sets the icon texture, whatever its own update path is.
@@ -665,7 +688,7 @@ local function ScanForItemButtons()
         while frame do
             -- Remember the frame first: a frame that fails is skipped next time.
             scanLast = frame
-            if IsGenericCandidate(frame) and pcall(Attach, frame, "generic") then found = true end
+            if IsGenericCandidate(frame) then Attach(frame, "generic"); found = true end
             count = count + 1
             if count % 250 == 0 and debugprofilestop() - start >= 2 then return true end
             frame = EnumerateFrames(frame)
@@ -673,6 +696,8 @@ local function ScanForItemButtons()
         return false
     end
     local function Chunk()
+        -- The one deliberate pcall of the scan: foreign frames are outside our
+        -- control, and a failing chunk must never block scanning for the session.
         local ok, more = pcall(Step)
         if ok and more then
             C_Timer.After(0, Chunk)
@@ -696,18 +721,30 @@ Discover = function()
     ScanForItemButtons()
 end
 
+local ApplyQuestState
 Refresh = function()
     refreshQueued = false
     if not initialized then return end
+    local start = clock()
+    -- Quest events come in bursts; their effects are applied once per refresh.
+    if questStateDirty then ApplyQuestState() end
     Discover()
     for button in pairs(buttons) do UpdateButton(button) end
     if ns.RefreshList then ns.RefreshList() end
+    -- Rebuilding a tooltip can request item data and so trigger new events: only
+    -- rebuild when what its QIP lines show has actually changed.
     for tooltip in pairs(tooltipHooks) do
-        if tooltip:IsShown() and type(tooltip.RebuildFromTooltipInfo) == "function" then
-            local owner = tooltip:GetOwner()
-            if warningTooltips[tooltip] or (owner and buttons[owner]) then tooltip:RebuildFromTooltipInfo() end
+        local itemID = tooltipItem[tooltip]
+        if itemID and tooltip:IsShown() and type(tooltip.RebuildFromTooltipInfo) == "function" and
+            ns.TooltipKey(itemID) ~= tooltipKey[tooltip] then
+            perf.rebuilds = perf.rebuilds + 1
+            tooltip:RebuildFromTooltipInfo()
         end
     end
+    local elapsed = clock() - start
+    perf.refreshes = perf.refreshes + 1
+    perf.refreshMs = perf.refreshMs + elapsed
+    if elapsed > perf.refreshMax then perf.refreshMax = elapsed end
 end
 
 QueueRefresh = function()
@@ -788,7 +825,6 @@ end
 -- the item is still recognised after turn-in (also for quests QuestieDB lacks).
 local function LearnFromBags()
     if not next(objectiveNames) or not QIPDB then return end
-    local changed = false
     for bag = 0, (NUM_TOTAL_BAG_FRAMES or NUM_BAG_SLOTS or 4) do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -796,11 +832,18 @@ local function LearnFromBags()
             if questID then
                 local known = QIPDB.learned[info.itemID]
                 if not known then known = {}; QIPDB.learned[info.itemID] = known end
-                if not known[questID] then known[questID] = true; changed = true end
+                if not known[questID] then known[questID] = true; classifier:InvalidateItem(info.itemID) end
             end
         end
     end
-    if changed then classifier:Invalidate() end
+end
+
+ApplyQuestState = function()
+    questStateDirty = false
+    RebuildObjectives()
+    classifier:Invalidate()
+    perf.invalidations = perf.invalidations + 1
+    LearnFromBags()
 end
 
 local function Initialize()
@@ -824,12 +867,14 @@ local function Initialize()
     ns.GetItemCategory = function(itemID)
         local classID, subclassID
         if C_Item and C_Item.GetItemInfoInstant then
-            classID, subclassID = select(6, C_Item.GetItemInfoInstant(itemID)), select(7, C_Item.GetItemInfoInstant(itemID))
+            local _
+            _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
         end
         local sellPrice, bindType, craftingReagent
         if C_Item and C_Item.GetItemInfo then
-            local info = { C_Item.GetItemInfo(itemID) }
-            if info[1] ~= nil then sellPrice, bindType, craftingReagent = info[11], info[14], info[17] end
+            local name, _
+            name, _, _, _, _, _, _, _, _, _, sellPrice, _, _, bindType, _, _, craftingReagent = C_Item.GetItemInfo(itemID)
+            if name == nil then sellPrice, bindType, craftingReagent = nil, nil, nil end
         end
         if issecretvalue and (issecretvalue(classID) or issecretvalue(sellPrice)) then return nil end
         return classID or nil, bindType or nil, subclassID or nil, sellPrice, craftingReagent
@@ -847,6 +892,7 @@ local function Initialize()
     RebuildObjectives()
     classifier:SetClientObjectiveCheck(ClientNeeds)
     initialized = true
+    perf.since = GetTime and GetTime() or 0
     InitializeWarningTooltips()
     ns.InitializeList()
 
@@ -865,9 +911,28 @@ local function Initialize()
     Rebuild()
 end
 
-eventFrame:SetScript("OnEvent", function(_, event)
+-- Buttons and list show an item whose client data has just arrived: update only those.
+local listQueued = false
+local function ItemDataReceived(itemID)
+    classifier:InvalidateItem(itemID)
+    perf.itemInvalidations = perf.itemInvalidations + 1
+    for button, record in pairs(buttons) do
+        if record.itemID == itemID then QueueMarkerUpdate(button) end
+    end
+    if not listQueued and ns.RefreshList then
+        listQueued = true
+        C_Timer.After(0.2, function() listQueued = false; ns.RefreshList() end)
+    end
+end
+
+eventFrame:SetScript("OnEvent", function(_, event, arg1)
+    perf.events[event] = (perf.events[event] or 0) + 1
     if event == "PLAYER_LOGIN" then Initialize(); return end
     if not initialized then return end
+    if event == "GET_ITEM_INFO_RECEIVED" and type(arg1) == "number" then
+        ItemDataReceived(arg1)
+        return
+    end
     if event == "ADDON_LOADED" then InitializeWarningTooltips() end
     if event == "BANKFRAME_OPENED" then ns.bankOpen = true end
     if event == "BANKFRAME_CLOSED" or event == "PLAYER_ENTERING_WORLD" then ns.bankOpen = false end
@@ -875,9 +940,7 @@ eventFrame:SetScript("OnEvent", function(_, event)
     if event == "QUEST_LOG_UPDATE" or event == "QUEST_ACCEPTED" or
         event == "QUEST_REMOVED" or event == "QUEST_TURNED_IN" or event == "PLAYER_ENTERING_WORLD" or
         event == "GET_ITEM_INFO_RECEIVED" or event == "PLAYER_LEVEL_UP" then
-        if event ~= "GET_ITEM_INFO_RECEIVED" then RebuildObjectives() end
-        classifier:Invalidate()
-        LearnFromBags()
+        questStateDirty = true
     end
     QueueRefresh()
 end)
@@ -951,6 +1014,27 @@ function ns.Audit()
     for _, line in ipairs(lines) do Message(line) end
 end
 
+-- Technical diagnostics for bug reports (English only, like Blizzard's own profiling output).
+function ns.PrintPerf(reset)
+    local stats = classifier.stats
+    local seconds = math.max(0.001, (GetTime and GetTime() or 0) - perf.since)
+    Message(string.format("perf (%.0f s): refresh %d× %.1f ms (max %.1f) | markers %d× %.1f ms | tooltip %d× %.1f ms, rebuilt %d×",
+        seconds, perf.refreshes, perf.refreshMs, perf.refreshMax, perf.markers, perf.markerMs, perf.tooltips, perf.tooltipMs,
+        perf.rebuilds))
+    Message(string.format("perf: classified %d | text scans %d× %.1f ms | full invalidations %d | item data %d",
+        stats.classified, stats.textScans, stats.textMs, perf.invalidations, perf.itemInvalidations))
+    local names = {}
+    for event, count in pairs(perf.events) do names[#names + 1] = event .. " " .. count end
+    table.sort(names)
+    Message("perf events: " .. table.concat(names, ", "))
+    if reset then
+        for key, value in pairs(perf) do if type(value) == "number" then perf[key] = 0 end end
+        perf.events, perf.since = {}, GetTime and GetTime() or 0
+        stats.classified, stats.textScans, stats.textMs = 0, 0, 0
+        Message("perf: reset")
+    end
+end
+
 SLASH_QUESTITEMPURGE1 = "/qip"
 SLASH_QUESTITEMPURGE2 = "/questitempurge"
 SLASH_QUESTITEMPURGE3 = "/fqb"
@@ -975,8 +1059,7 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         local button = focus
         for _ = 1, 3 do
             if not button or buttons[button] or IsGenericCandidate(button) or not Accessible(button) then break end
-            local ok, parent = pcall(button.GetParent, button)
-            button = ok and parent or nil
+            button = type(button.GetParent) == "function" and button:GetParent() or nil
         end
         if not button or not (buttons[button] or IsGenericCandidate(button)) then
             Message(L("Kein Item-Button unter dem Mauszeiger.", "No item button under the mouse cursor."))
@@ -1021,6 +1104,8 @@ SlashCmdList.QUESTITEMPURGE = function(input)
             L("Tooltip-Hinweise deaktiviert.", "Tooltip hints disabled."))
     elseif command == "audit" then
         ns.Audit()
+    elseif command == "perf" then
+        ns.PrintPerf(argument == "reset")
     else
         local state = Enabled() and (L("an", "on")) or (L("aus", "off"))
         Message(string.format(L("%s; QuestieDB: %s (%d Quests)", "%s; QuestieDB: %s (%d quests)"), state,
@@ -1034,6 +1119,6 @@ SlashCmdList.QUESTITEMPURGE = function(input)
         Message(string.format(L("Item-Buttons: %d (Blizzard %d, Baganator %d, andere Taschen-Addons %d)",
             "Item buttons: %d (Blizzard %d, Baganator %d, other bag addons %d)"), total, counts.blizzard,
             counts.baganator, counts.generic))
-        Message("/qip list | on | off | refresh | width 1–6 | item <ID> | ignore <ID> | tooltip | audit | hover")
+        Message("/qip list | on | off | refresh | width 1–6 | item <ID> | ignore <ID> | tooltip | audit | hover | perf")
     end
 end

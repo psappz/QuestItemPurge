@@ -16,7 +16,8 @@ end
 -- "pending" state, no availability checks that depend on quest history).
 function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
     local self = { ready = false, cache = {}, reverse = {}, starters = {}, clientStarters = {}, clientQuestItems = {},
-        texts = {}, processed = 0 }
+        texts = {}, textMatches = {}, processed = 0, stats = { classified = 0, textScans = 0, textMs = 0 } }
+    local clock = type(debugprofilestop) == "function" and debugprofilestop or nil
     local character, clientNeeds, ignored, learned, itemUse
     local keys = { "sourceItemId", "requiredSourceItems", "objectives", "startedBy", "objectivesText" }
     local ids, cursor
@@ -29,6 +30,11 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
 
     function self:Invalidate()
         self.cache = {}
+    end
+
+    -- New client data for one item (e.g. GET_ITEM_INFO_RECEIVED) only affects that item.
+    function self:InvalidateItem(itemID)
+        if itemID ~= nil then self.cache[itemID] = nil end
     end
 
     -- raceID/classID as returned by UnitRace/UnitClass; masks use bit (id - 1).
@@ -127,6 +133,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
         self.reverse = {}
         self.starters = {}
         self.texts = {}
+        self.textMatches = {}
         self:Invalidate()
         ids = db.Quest.GetAllIds() -- Shared provider table: never change it.
         cursor, self.processed = 1, 0
@@ -211,10 +218,17 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
 
     -- Quests whose objective text names this item (only for quest items without
     -- any other relation; names shorter than five characters are ignored).
+    -- The texts only change with a rebuild (Begin), so each item is scanned once.
     function self:TextQuests(itemID)
+        local known = self.textMatches[itemID]
+        if known ~= nil then return known or nil end
         local name = db.Item.Get(itemID, "name")
-        if type(name) ~= "string" or #name < 5 then return nil end
+        if type(name) ~= "string" or #name < 5 then
+            self.textMatches[itemID] = false
+            return nil
+        end
         name = name:lower()
+        local start = clock and clock()
         local found
         for questID, text in pairs(self.texts) do
             if text:find(name, 1, true) then
@@ -222,6 +236,9 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
                 found[questID] = true
             end
         end
+        self.stats.textScans = self.stats.textScans + 1
+        if start then self.stats.textMs = self.stats.textMs + clock() - start end
+        self.textMatches[itemID] = found or false
         return found
     end
 
@@ -239,6 +256,7 @@ function ns.NewClassifier(db, isOnQuest, getItemCategory, isCompleted)
             return self.cache[itemID].status, self.cache[itemID].quests
         end
 
+        self.stats.classified = self.stats.classified + 1
         local quests = {}
         for questID in pairs(self.reverse[itemID] or {}) do quests[questID] = true end
         for _, questID in ipairs(db.Item.Get(itemID, "relatedQuests") or {}) do

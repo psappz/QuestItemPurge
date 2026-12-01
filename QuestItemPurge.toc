@@ -8,7 +8,7 @@
 ## Notes-itIT: Evidenzia gli oggetti di missione con QuestieDB. Distrugge solo le pile selezionate e confermate.
 ## Notes-ptBR: Marca itens de missão com QuestieDB. Destrói apenas as pilhas marcadas e confirmadas.
 ## Author: psappz
-## Version: 1.7.1
+## Version: 1.7.2
 ## Dependencies: QuestieDB
 ## OptionalDeps: Questie, Baganator
 ## SavedVariables: QIPDB

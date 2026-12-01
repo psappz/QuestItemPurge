@@ -196,6 +196,7 @@ BEFEHLE
 /qip ignore 12345   Item nie mehr markieren/listen (erneut: aufheben)
 /qip ignore         Ignorierte Items anzeigen
 /qip audit          Alle Items mit Questbezug samt Queststatus in den Chat
+/qip perf           Laufzeit-Statistik (mit "reset" zurücksetzen), für Fehlerberichte
 /qip tooltip        QIP-Zeilen in Tooltips aus-/einschalten
 /questitempurge, /fqb und /questborder funktionieren als Alias.
 
