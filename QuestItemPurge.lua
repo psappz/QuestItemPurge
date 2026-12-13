@@ -1,4 +1,14 @@
 local ADDON, ns = ...
+
+-- QuestieDB 1.1.12+ hands the library out per addon and contract (contract 6), so it
+-- can name the addon that needs an update. The LibQuestieDB global is only read from a
+-- QuestieDB older than that. A refused contract leaves this nil; QuestieDB tells the
+-- player why.
+if GetLibQuestieDB then
+    ns.LibQuestieDB = GetLibQuestieDB(6, ADDON)
+else
+    ns.LibQuestieDB, ns.legacyQuestieDB = _G.LibQuestieDB, true
+end
 local eventFrame = CreateFrame("Frame")
 local buttons = setmetatable({}, { __mode = "k" })
 local containers = setmetatable({}, { __mode = "k" })
@@ -848,13 +858,22 @@ end
 
 local function Initialize()
     if initialized then return end
-    provider = LibQuestieDB
-    if not provider or not provider.RequireContract then
+    provider = ns.LibQuestieDB
+    if not provider then
+        -- Refused by GetLibQuestieDB: QuestieDB has already told the player.
+        if not ns.legacyQuestieDB then return end
         Message(L("QuestieDB fehlt oder ist zu alt.", "QuestieDB is missing or too old."))
         return
     end
-    local compatible, reason = provider.RequireContract(4)
-    if not compatible then Message(tostring(reason)); return end
+    if ns.legacyQuestieDB then
+        -- Only a QuestieDB from before GetLibQuestieDB needs the separate contract check.
+        if not provider.RequireContract then
+            Message(L("QuestieDB fehlt oder ist zu alt.", "QuestieDB is missing or too old."))
+            return
+        end
+        local compatible, reason = provider.RequireContract(4)
+        if not compatible then Message(tostring(reason)); return end
+    end
     if not C_QuestLog or not C_QuestLog.IsOnQuest or not C_Container then
         Message(L("Dieser Client wird nicht unterstützt (Forever 16001 erforderlich).", "Unsupported client (Forever 16001 required)."))
         return
@@ -896,7 +915,9 @@ local function Initialize()
     InitializeWarningTooltips()
     ns.InitializeList()
 
-    -- Corrections may be published after login by Questie. Rebuild only after the
+    -- Corrections may be published after login by Questie. GetLibQuestieDB returns the
+    -- library itself while nothing QIP uses is deprecated; a deprecation view would copy
+    -- these tables, and hooks on the copy would no longer see QuestieDB's own calls. Rebuild only after the
     -- burst of changes; all data is read from the composed provider view.
     for _, entity in ipairs({ provider.Quest, provider.Item }) do
         if type(entity.SetOverlay) == "function" then hooksecurefunc(entity, "SetOverlay", QueueRebuild) end

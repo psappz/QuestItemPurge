@@ -258,7 +258,11 @@ local function event(name)
     for _,f in ipairs(frames) do if f.events[name] and f.scripts.OnEvent then f.scripts.OnEvent(f,name) end end
 end
 
-LibQuestieDB=db
+TEST_QDB_REQUESTS={}
+function GetLibQuestieDB(contract,addonName)
+    TEST_QDB_REQUESTS[#TEST_QDB_REQUESTS+1]={contract=contract,addon=addonName}
+    return db
+end
 local view=frame(UIParent);view.lastCharacter="player";view.liveCharacter="player"
 local bagButton=frame(view)
 function bagButton:SetItemDetails(info) self.BGR=info end

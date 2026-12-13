@@ -25,6 +25,7 @@ deletion_suite = deletion_suite.replace('-- Capture the real Lua-created', (ROOT
 bag_suite = (ROOT / 'tools/tests/bag_addon_test_cases.lua').read_text()
 detection_suite = (ROOT / 'tools/tests/detection_test_cases.lua').read_text()
 detection_suite += '\n' + (ROOT / 'tools/tests/perf_test_cases.lua').read_text()
+detection_suite += '\n' + (ROOT / 'tools/tests/questiedb_access_cases.lua').read_text()
 suite = suite.replace('return passed', deletion_suite + '\n' + bag_suite + '\n' + detection_suite + '\nreturn passed')
 count = lua.execute(suite)
 print(f'PASS: {count} behavioral checks (Lua 5.1, simulated WoW UI and inventory).')
@@ -66,6 +67,18 @@ classifier.Invalidate(classifier)
 second = classifier.TextQuests(classifier, named)
 assert classifier.stats.textScans == scans + 1 and first == second, 'text match is cached across invalidations'
 print('PASS: objective-text matches are cached across cache invalidations.')
+
+# The LibQuestieDB global is read in exactly one place: the fallback for QuestieDB < 1.1.12.
+global_reads = []
+for path in sorted(ROOT.glob('*.lua')):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        code = line.split('--')[0]
+        if re.search(r'(?<![.\w])LibQuestieDB\b', code.replace('_G.LibQuestieDB', '')) is None and '_G.LibQuestieDB' not in code:
+            continue
+        if re.search(r'(?<![.\w])LibQuestieDB\b', code) or '_G.LibQuestieDB' in code:
+            global_reads.append(f'{path.name}:{number}')
+assert len(global_reads) == 1 and '_G.LibQuestieDB' in (ROOT / global_reads[0].split(':')[0]).read_text(), global_reads
+print('PASS: the LibQuestieDB global is only read by the pre-1.1.12 fallback.')
 
 def lua_first(value):
     return value[0] if isinstance(value, tuple) else value
