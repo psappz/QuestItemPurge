@@ -1,0 +1,32 @@
+## Interface: 16001
+## Title: Quest Item Purge (QIP)
+## Notes: Marks quest items using QuestieDB. Delete only explicitly checked and confirmed stacks.
+## Notes-deDE: Markiert Questitems anhand von QuestieDB. Löscht nur ausdrücklich angehakte und bestätigte Stapel.
+## Notes-frFR: Marque les objets de quête avec QuestieDB. Détruit uniquement les piles cochées et confirmées.
+## Notes-esES: Marca objetos de misión con QuestieDB. Destruye solo las pilas marcadas y confirmadas.
+## Notes-esMX: Marca objetos de misión con QuestieDB. Destruye solo las pilas marcadas y confirmadas.
+## Notes-itIT: Evidenzia gli oggetti di missione con QuestieDB. Distrugge solo le pile selezionate e confermate.
+## Notes-ptBR: Marca itens de missão com QuestieDB. Destrói apenas as pilhas marcadas e confirmadas.
+## Author: psappz
+## Version: 1.7.3
+## Dependencies: QuestieDB
+## OptionalDeps: Questie, Baganator
+## SavedVariables: QIPDB
+## SavedVariablesPerCharacter: QIPCharacterDB
+## Category: Quests
+## Category-deDE: Quests
+## Category-frFR: Quêtes
+## Category-esES: Misiones
+## Category-esMX: Misiones
+## Category-itIT: Missioni
+## Category-ptBR: Missões
+## IconTexture: Interface\AddOns\QuestItemPurge\Media\QuestItemPurge
+## X-Curse-Project-ID: 1836320
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/psappz/QuestItemPurge
+
+Classifier.lua
+Locale.lua
+UI.lua
+List.lua
+QuestItemPurge.lua

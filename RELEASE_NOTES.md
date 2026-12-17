@@ -1,3 +1,8 @@
+## Next version (not released yet)
+
+### Fixed
+- WoW Forever: the addon now also ships a `QuestItemPurge_Camelot.toc`. Some Forever clients only list addons that have one, so the addon could be missing from the in-game addon list.
+
 ## 1.7.3
 
 ### Changed
